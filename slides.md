@@ -1,154 +1,62 @@
 ---
 theme: ./theme
-title: 簡報標題
+title: Cerulean Semester Report
 colorSchema: light
 aspectRatio: 16/9
 canvasWidth: 980
-exportFilename: slides
-layout: cover
-kicker: 課程名稱 · 第 X 週
-team: 第 X 組
-members:
-  - 組員一
-  - 組員二
-meta: 2026.11.11
+exportFilename: cerulean-semester-report
+transition: deck-forward | deck-back
+src: ./pages/01-opening.md
 ---
 
-# 簡報標題
-
-一句話說明這份簡報要回答的問題
-
-<!--
-這份 slides.md 是版面範例，每一頁示範一種 layout。開新簡報時整份換掉即可。
--->
-
 ---
-layout: section
-kicker: Part 1
+src: ./pages/02-september.md
 ---
 
-# 章節標題
-
-章節的一句話摘要
-
+---
+src: ./pages/03-october.md
 ---
 
-# 一般內容頁
-
-標題下的第一段會變成副標
-
-- 重點一，搭配 `inline code`
-- 重點二，[連結](https://sli.dev)
-- 重點三
-
-> 結論或補充說明放在引用區塊，會變成細線下的灰字
-
 ---
-layout: two-cols-callout
-calloutKicker: Takeaway
+src: ./pages/04-recap.md
 ---
 
-# 左邊內容，右邊結論
-
-::left::
-
-- 左欄放論述或條列
-- 第二點
-- 第三點
-
-::right::
-
-## 右欄放一句結論
-
 ---
-layout: figure
-kicker: Part 1 · 章節標題
+src: ./pages/05-geometry-1a-question.md
 ---
 
-# 圖表頁
-
-圖表放在 `::figure::`，資料來源放在 `::source::`
-
-::figure::
-
-<img src="/images/placeholder.svg" class="h-64" alt="">
-
-圖說文字
-
-::source::
-
-資料來源：作者（年份）《出處》
-
 ---
-layout: figure-side
-figureWidth: 50%
+src: ./pages/06-geometry-1b-reading.md
 ---
 
-# 左文右圖
-
-- 文字放左邊
-- 圖放在 `::figure::`
-
-::figure::
-
-<img src="/images/placeholder.svg" class="h-80" alt="">
-
 ---
-layout: image-right
-image: /images/placeholder.svg
-kicker: Image
+src: ./pages/07-geometry-1c-pairing.md
 ---
 
-# 半版圖片
-
-右半邊是 `image`，左半邊是內容
-
-::callout::
-
-### Callout
-
-補充說明卡片
-
 ---
-layout: fact
-kicker: 關鍵數字
+src: ./pages/08-geometry-2a-alignment.md
 ---
 
-# 42%
-
-一句話說明這個數字
-
 ---
-layout: statement
+src: ./pages/09-geometry-2b-length.md
 ---
 
-# 一句主張，
-*重點用斜體標成藍色*
-
 ---
-layout: quote
+src: ./pages/10a-geometry-3-english.md
 ---
 
-# 引言放在這裡，最多兩三行。
-
-作者，《出處》
-
 ---
-layout: alert
-kicker: Warning
+src: ./pages/10b-geometry-4a-qwen.md
 ---
 
-# 注意事項
-
-需要特別提醒的內容
-
 ---
-layout: end
-kicker: Thanks
+src: ./pages/10c-geometry-4b-centering.md
 ---
 
-# 謝謝聆聽
+---
+src: ./pages/11-closing.md
+---
 
-<div class="google-qr-row">
-  <QrCode url="https://sli.dev/" label="Slidev" size="9rem" />
-</div>
+---
+src: ./pages/12-backup.md
+---

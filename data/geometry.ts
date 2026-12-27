@@ -1,0 +1,112 @@
+/**
+ * Every measured number of "Seen Through Geometry".
+ *
+ * BPB = bits per byte, lower is better. `about()` marks values derived from
+ * rounded differences; they are shown with 「約」. Seed 42 unless noted.
+ */
+export interface Score {
+  value: number
+  approx?: boolean
+}
+
+const exact = (value: number): Score => ({ value })
+const about = (value: number): Score => ({ value, approx: true })
+
+/** The two small models, picking the right token among Chinese candidates */
+export const maskEffect = {
+  unmasked: exact(4.473),
+  masked: about(4.187),
+}
+
+/** Predicting the English translation, after an unrelated or the correct source sentence */
+export const english = {
+  multilingual: { unrelated: exact(1.175), correct: exact(0.727) },
+  /** Fixed multilingual embedding, retrained on en/es/de/ru */
+  frozen: { unrelated: exact(1.128), correct: exact(0.857) },
+  frozenMean: { unrelated: exact(1.109), correct: exact(1.082) },
+  frozenShuffle: { unrelated: exact(1.104), correct: exact(1.074) },
+  frozenCentered: { unrelated: exact(1.149), correct: exact(0.923) },
+  frozenSeed43: { unrelated: exact(1.135), correct: exact(0.839) },
+  /** Trainable embedding, full softmax */
+  unmasked: { unrelated: exact(1.118), correct: exact(1.090) },
+  englishOnly: { unrelated: exact(1.092), correct: exact(0.874) },
+  englishOnlySeed43: { unrelated: exact(1.128), correct: exact(0.949) },
+  qwen: { unrelated: exact(1.128), correct: exact(0.890) },
+}
+
+/** Same task with Fake-French source sentences, fixed multilingual embedding */
+export const englishFromFakeFrench = {
+  original: { unrelated: exact(1.162), correct: exact(0.774) },
+  shuffle: { unrelated: exact(1.101), correct: exact(1.099) },
+}
+
+/** Picking the right token among Chinese candidates */
+export const chinese = {
+  multilingual: exact(1.457),
+  frozen: { original: exact(3.618), mean: about(4.331), shuffle: about(4.242) },
+  random: { original: exact(3.498), mean: exact(4.530) },
+  /** Trainable embedding, full softmax */
+  unmasked: { original: about(3.753), mean: about(4.324), shuffle: about(3.753) },
+  /** Trainable embedding, masked: only the training languages move */
+  masked: { original: about(3.734), shuffle: about(3.789) },
+  /** `masked`, with the Chinese input vectors scaled up at inference */
+  maskedScaled: { original: about(3.399), shuffle: about(3.766) },
+  /** Trainable embedding, masked, vector lengths fixed during training */
+  directionOnly: { original: about(3.514), shuffle: about(3.629) },
+  qwen: { original: exact(4.389), shuffle: about(4.936), centered: about(3.233) },
+  /** Mean-centering of `frozen` */
+  frozenCentered: { byFrequency: about(3.061), equalWeight: about(3.011) },
+}
+
+export const chineseSeed43 = {
+  frozen: { original: about(3.597), shuffle: about(4.285) },
+  masked: { original: about(3.709), shuffle: about(3.851) },
+  maskedScaled: { original: about(3.374), shuffle: about(3.803) },
+}
+
+/** Picking the right token among Fake-French candidates */
+export const fakeFrench = {
+  frozen: { original: exact(3.061), shuffle: about(4.543) },
+  masked: { original: about(3.945), shuffle: about(4.098) },
+  maskedScaled: { original: about(3.679), shuffle: about(3.962) },
+  directionOnly: { original: about(3.819), shuffle: about(4.122) },
+}
+
+/** Fake-French over the full vocabulary, original pairing */
+export const fakeFrenchFull = {
+  frozen: exact(4.150),
+  directionOnly: exact(4.212),
+  /** directionOnly − frozen; the first two add up to the third */
+  difference: { language: -0.696, withinLanguage: 0.758, total: 0.062 },
+}
+
+/** Dictionary lookup in the embedding table: how often the first hit is right (%) */
+export const lookup = {
+  frozen: { enToZh: 48.4, newIdToOriginal: 80.0 },
+  unmasked: { enToZh: 1.2, newIdToOriginal: 0.0 },
+  masked: { enToZh: 46.2, newIdToOriginal: 78.2 },
+}
+
+/** Training progress (%) at which `unmasked` no longer finds any original French token */
+export const FRENCH_LOST_AT = 5
+
+/** Chinese BPB that shuffling adds to `unmasked` */
+export const UNMASKED_SHUFFLE_INCREASE = 0.0001
+
+/** RMS length of the en/es/de/ru vectors relative to the Chinese ones after training */
+export const trainedScaleRatio = 5.6
+
+/** English text BPB when unseen vectors are scaled at both ends */
+export const scaleBothEnds = { before: 1.12, after: 1.71 }
+
+/** Continuations identified as another language (%), before and after centering */
+export const continuation = {
+  frozen: { before: 100, after: 56.0 },
+  frozenSeed43: { before: 100, after: 65.2 },
+  qwen: { before: 99.8, after: 76.4 },
+  englishOnly: { before: 100, after: 1.6 },
+}
+
+/** Number of FLORES+ sentence pairs behind every English score */
+export const FLORES_PAIRS = 1012
+export const FLORES_LABEL = `FLORES+ · ${FLORES_PAIRS.toLocaleString('en')} 組`

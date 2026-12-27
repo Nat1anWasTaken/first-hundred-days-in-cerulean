@@ -1,0 +1,130 @@
+/*
+ * Shared look of all animated scenes. Colours are named after what they mean,
+ * so the same thing keeps its colour across the whole talk.
+ */
+:root {
+  /* Languages. The training data never contains blue (Chinese). */
+  --lang-zh: var(--google-blue);
+  --lang-zh-dark: var(--google-blue-dark);
+  --lang-en: var(--google-green);
+  --lang-en-dark: var(--google-green-dark);
+  --lang-es: var(--google-yellow);
+  --lang-de: var(--google-red);
+  --lang-ru: #80868b;
+  --lang-fake-fr: #9334e6;
+
+  /* The two vectors 「書」 and 「雨」 point to */
+  --vector-a: var(--google-blue-dark);
+  --vector-b: #12b5cb;
+
+  /* Attention lines */
+  --model-bert: #e37400;
+  --model-gpt2: var(--google-blue);
+
+  /* Surfaces */
+  --stage-line: var(--google-border);
+  --stage-faint: #f1f3f4;
+
+  /* Counterpart of easeInOut; the durations are in composables/motion.ts */
+  --motion-ease: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.slidev-layout.stage {
+  height: 100%;
+  padding: 0;
+}
+
+.stage-root,
+.stage-root > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.stage-root > svg {
+  overflow: hidden;
+}
+
+/* The scene jumps to a state: nothing may animate */
+.stage-root[data-still],
+.stage-root[data-still] * {
+  transition: none !important;
+}
+
+.stage-root svg text {
+  fill: var(--google-ink);
+  font-family: var(--deck-font-sans);
+}
+
+/* Type scale for text inside scenes (SVG and HTML) */
+.stage-root .t-title {
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  word-spacing: 0.12em;
+}
+
+.stage-root .t-heading {
+  font-size: 22px;
+  font-weight: 600;
+  word-spacing: 0.06em;
+}
+
+.stage-root .t-body {
+  font-size: 19px;
+  font-weight: 400;
+}
+
+.stage-root .t-label {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.stage-root .t-note {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.stage-root .t-value {
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.stage-root .t-display {
+  font-size: 64px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.stage-root svg .muted {
+  fill: var(--google-muted);
+}
+
+.stage-root svg .on-color {
+  fill: white;
+}
+
+.stage-root svg .middle {
+  text-anchor: middle;
+}
+
+.stage-root svg .end {
+  text-anchor: end;
+}
+
+/*
+ * Slide changes (`transition` in slides.md). Forwards there is nothing to do:
+ * the next slide starts with the picture the last one ended on. Backwards the
+ * old slide dissolves, which hides the cut where one scene follows another.
+ */
+.deck-back-leave-active {
+  z-index: 1;
+  transition: opacity 260ms ease;
+}
+
+.deck-back-leave-to {
+  opacity: 0;
+}

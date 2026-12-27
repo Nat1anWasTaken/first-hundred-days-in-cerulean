@@ -1,10 +1,10 @@
 ---
 theme: ./theme
-title: Cerulean Semester Report
+title: First hundred days in Cerulean
 colorSchema: light
 aspectRatio: 16/9
 canvasWidth: 980
-exportFilename: cerulean-semester-report
+exportFilename: first-hundred-days-in-cerulean
 transition: deck-forward | deck-back
 src: ./pages/01-opening.md
 ---

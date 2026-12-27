@@ -1,12 +1,12 @@
 ---
 layout: cover
-title: Cerulean 學期報告
+title: First hundred days in Cerulean
 members:
   - Nathan
 transition: fade
 ---
 
-# Cerulean 學期報告
+# First hundred days *in Cerulean*
 
 2026 年 9–12 月
 

@@ -1,4 +1,4 @@
-# Cerulean Semester Report
+# First hundred days in Cerulean
 
 Nathan's semester report as a [Slidev](https://sli.dev) deck: September to December 2026, from implementing GPT-2 to the "Seen Through Geometry" experiments.
 

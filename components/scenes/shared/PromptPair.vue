@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { BPB_UNIT } from '../../charts/layout'
 import PromptExample from '../../geometry/PromptExample.vue'
 import Fade from '../../stage/Fade.vue'
 
@@ -55,7 +54,7 @@ const names = computed(() => [
       :show-english="showEnglish"
       :cursor="cursor"
     />
-    <Fade as="div" :show="showTitle" class="title t-heading">英文譯文的{{ BPB_UNIT }}</Fade>
+    <Fade as="div" :show="showTitle" class="title t-heading">英文譯文的預測誤差</Fade>
     <Fade v-for="name in names" :key="name.text" as="div" :show="name.show">
       <div class="name t-heading" :style="{ left: `${name.x}px` }">
         <!-- Same marks as in the legend of the chart -->

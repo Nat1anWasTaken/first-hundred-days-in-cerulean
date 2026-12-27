@@ -3,6 +3,7 @@ import type { Score } from '../../data/geometry'
 import { computed } from 'vue'
 import { DURATION } from '../../composables/motion'
 import { useTween } from '../../composables/useTween'
+import ChartUnit from './ChartUnit.vue'
 import { BPB_UNIT, CHART, formatScore, GRID, HEADER_GAP } from './layout'
 
 /**
@@ -132,6 +133,9 @@ const position = (id: string) => ({
 
 const labelSide = (point: ChartPoint) => point.label ?? (point.hollow ? 'above' : 'below')
 
+/** The unit waits for the first number */
+const hasNumbers = computed(() => props.points.some(p => p.show !== false && labelSide(p) !== 'none'))
+
 /** Centre and baseline of the number relative to its point */
 const LABEL_OFFSET = { above: [0, -20], below: [0, 33], right: [58, 7], none: [0, 0] }
 const labelOffsets = useTween(() => Object.fromEntries(props.points.flatMap((point) => {
@@ -187,7 +191,7 @@ const textWidth = (text: string) =>
     <g :style="fade({ show: showHeader })">
       <text :x="x - labelWidth" :y="top - HEADER_GAP">
         <tspan class="t-heading">{{ task }}</tspan>
-        <tspan class="t-label muted" dx="14">{{ BPB_UNIT }}</tspan>
+        <ChartUnit :show="hasNumbers" dx="14">{{ BPB_UNIT }}</ChartUnit>
       </text>
       <g v-for="item in legendItems" :key="item.text" :style="fade(item)">
         <rect

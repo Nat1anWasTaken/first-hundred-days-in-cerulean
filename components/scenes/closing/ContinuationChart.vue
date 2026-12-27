@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { DURATION } from '../../../composables/motion'
 import { useTween } from '../../../composables/useTween'
 import { FOUR_LANGUAGES, ENGLISH_ONLY } from '../../../data/languages'
+import ChartUnit from '../../charts/ChartUnit.vue'
 import { GRID } from '../../charts/layout'
 import EmbeddingTable from '../../geometry/EmbeddingTable.vue'
 import LanguageBand from '../../geometry/LanguageBand.vue'
@@ -77,7 +78,7 @@ const sourceCurve = (y: number) => {
   <g :transform="`translate(0 ${placement.y})`">
     <text :x="MARGIN" :y="HEADER_OFFSET">
       <tspan class="t-heading">續寫被判為其他語言的比例</tspan>
-      <tspan class="t-label muted" dx="8">（%，越低越好）</tspan>
+      <ChartUnit :show="ids.some(hasBefore)" dx="8">（%，越低越好）</ChartUnit>
     </text>
     <g :transform="`translate(706 ${HEADER_OFFSET - 6})`">
       <Fade :show="ids.some(hasBefore)">

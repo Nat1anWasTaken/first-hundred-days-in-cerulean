@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { DURATION } from '../../../composables/motion'
 import { useTween } from '../../../composables/useTween'
 import { english } from '../../../data/geometry'
+import ChartUnit from '../../charts/ChartUnit.vue'
 import { BPB_UNIT, formatScore, TASK } from '../../charts/layout'
 import { MARGIN } from '../../stage/layout'
 
@@ -75,7 +76,7 @@ const fade = (on: boolean) => ({ opacity: on ? 1 : 0, transition: 'opacity var(-
   <g>
     <text :x="MARGIN" :y="HEADER_Y">
       <tspan class="t-heading">{{ TASK.english }}</tspan>
-      <tspan class="t-label muted" dx="14">{{ BPB_UNIT }}</tspan>
+      <ChartUnit :show="points.length > 0" dx="14">{{ BPB_UNIT }}</ChartUnit>
     </text>
     <g v-for="item in legend" :key="item.text" :transform="`translate(${item.x} ${HEADER_Y - 6})`">
       <circle cx="-14" r="6.5" :fill="item.hollow ? 'white' : 'var(--lang-en)'" stroke="var(--lang-en)" stroke-width="2.5" />

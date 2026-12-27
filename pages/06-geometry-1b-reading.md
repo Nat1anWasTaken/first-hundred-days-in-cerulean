@@ -71,6 +71,23 @@ title: 無關中文與正確原文
 
 ---
 layout: stage
+title: 訓練兩個 300M 模型
+---
+
+<TrainedModelsScene from="multilingual" to="train" />
+
+<!--
+測試的方法有了，接下來就是我們第一個正式的實驗。這裡要比兩個模型，大小都是三億個參數。
+
+左邊這個是完整的多語言模型，Embedding 跟 Transformer 都是從頭一起練的。它總共讀了兩百四十億個 token，裡面兩百億是英文、西班牙文、德文跟俄文，另外再加中文跟 Fake-French 各二十億。
+
+[click] 右邊這個，我們直接把左邊練好的 Embedding 搬過來，固定住。[click] Transformer 重新隨機初始化，[click] 只讀那四種語言的兩百億個 token。訓練的時候，也加上剛才講的遮罩。
+
+所以兩個模型用的是同一張表，可是右邊的 Transformer 從來沒讀過中文。等一下就用剛才的 Prompt 來考它們。
+-->
+
+---
+layout: stage
 title: 完整多語言模型
 ---
 

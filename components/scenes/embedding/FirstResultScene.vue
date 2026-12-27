@@ -4,7 +4,7 @@ import type { Source } from '../shared/PromptPair.vue'
 import { useScene } from '../../../composables/useScene'
 import { FLORES_LABEL } from '../../../data/geometry'
 import { FOUR_LANGUAGES } from '../../../data/languages'
-import { BOOK_INDEX, ENGLISH_WORDS } from '../../../data/prompts'
+import { ENGLISH_WORDS } from '../../../data/prompts'
 import { CHART } from '../../charts/layout'
 import LanguageBand from '../../geometry/LanguageBand.vue'
 import FirstResultChart from '../shared/FirstResultChart.vue'
@@ -12,10 +12,11 @@ import Fade from '../../stage/Fade.vue'
 import SceneStage from '../../stage/SceneStage.vue'
 import StageNote from '../../stage/StageNote.vue'
 import PromptPair from '../shared/PromptPair.vue'
+import TrainedModels from './TrainedModels.vue'
 
 /** First result of the large models: the multilingual model, then only its embedding with a new Transformer */
 const STEPS = [
-  'two-conditions', // prelude: last picture of PromptScene
+  'trained-models', // prelude: last picture of TrainedModelsScene
   'multilingual-model',
   'multilingual-unrelated',
   'multilingual-correct',
@@ -29,7 +30,7 @@ const props = defineProps<{ from?: string, to?: string }>()
 const scene = useScene(STEPS, props)
 
 const points = scene.keyframes<FirstResultPoint[]>({
-  'two-conditions': [],
+  'trained-models': [],
   'multilingual-unrelated': ['multilingual-unrelated'],
   'multilingual-correct': ['multilingual-unrelated', 'multilingual-correct'],
   'frozen-unrelated': ['multilingual-unrelated', 'multilingual-correct', 'frozen-unrelated'],
@@ -37,7 +38,7 @@ const points = scene.keyframes<FirstResultPoint[]>({
 })
 /** The source sentence that belongs to the newest number */
 const source = scene.keyframes<Source>({
-  'two-conditions': 'unrelated',
+  'trained-models': 'unrelated',
   'multilingual-correct': 'correct',
   'new-transformer': 'unrelated',
   'frozen-correct': 'correct',
@@ -66,16 +67,15 @@ const CLEARED = { x: CHART.x - 2, y: TRAINING.y - 34, width: CHART.width + 4, he
         <text class="t-label muted" :x="TRAINING.width + 16" dominant-baseline="central">訓練時遮掉未見 token</text>
       </g>
     </Fade>
-    <StageNote :show="scene.at('two-conditions')" />
-    <StageNote side="left">{{ FLORES_LABEL }}</StageNote>
+    <TrainedModels :show="scene.at('trained-models')" />
+    <StageNote :show="scene.at('trained-models')" />
+    <StageNote side="left" :show="scene.since('multilingual-model')">{{ FLORES_LABEL }}</StageNote>
     <template #html>
       <PromptPair
-        :layout="scene.at('two-conditions') ? 'columns' : 'line'"
+        layout="line"
+        :show="scene.since('multilingual-model')"
         :source="source"
-        :cursor="scene.at('two-conditions') ? BOOK_INDEX : ENGLISH_WORDS.length"
-        :show-unrelated-name="scene.at('two-conditions')"
-        :show-correct-name="scene.at('two-conditions')"
-        :show-title="scene.at('two-conditions')"
+        :cursor="ENGLISH_WORDS.length"
       />
     </template>
   </SceneStage>

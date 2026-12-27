@@ -2,7 +2,7 @@
 import type { PlacedQuestion } from './questionLayout'
 import { onMounted, onUnmounted, useTemplateRef, watch } from 'vue'
 import { CENTER, STAGE } from '../../stage/layout'
-import { QUESTIONS } from './questionLayout'
+import { QUESTIONS, SCATTER_DISTANCE } from './questionLayout'
 
 /**
  * All open questions at one moment of the camera move. Every line is drawn once
@@ -14,6 +14,8 @@ const props = defineProps<{
   zoom: number
   /** Milliseconds since the camera started to pull back */
   elapsed: number
+  /** 0 = every question in its place, 1 = all of them driven off the slide */
+  scatter: number
 }>()
 
 /** Canvas pixels per stage unit */
@@ -50,13 +52,15 @@ function paint() {
   context.clearRect(0, 0, width, height)
   context.imageSmoothingQuality = 'high'
   const scale = props.zoom * RESOLUTION / SPRITE_RESOLUTION
+  // Only the distances grow, not the text, so the questions move apart
+  const spread = props.zoom * SCATTER_DISTANCE ** props.scatter
   sprites.forEach((sprite, i) => {
     const { x, y, opacity, delay } = QUESTIONS[i]
     const visible = Math.min(Math.max((props.elapsed - delay) / FADE, 0), 1)
     const w = sprite.width * scale
     const h = sprite.height * scale
-    const left = (CENTER.x + (x - CENTER.x) * props.zoom) * RESOLUTION - w / 2
-    const top = (CENTER.y + (y - CENTER.y) * props.zoom) * RESOLUTION - h / 2
+    const left = (CENTER.x + (x - CENTER.x) * spread) * RESOLUTION - w / 2
+    const top = (CENTER.y + (y - CENTER.y) * spread) * RESOLUTION - h / 2
     if (!visible || left > width || top > height || left + w < 0 || top + h < 0)
       return
     context.globalAlpha = opacity * visible
@@ -80,7 +84,7 @@ onUnmounted(() => {
   isMounted = false
   sprites = []
 })
-watch(() => [props.zoom, props.elapsed], paint)
+watch(() => [props.zoom, props.elapsed, props.scatter], paint)
 </script>
 
 <template>

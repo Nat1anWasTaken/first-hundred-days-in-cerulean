@@ -55,3 +55,9 @@ function placeQuestions(): PlacedQuestion[] {
 }
 
 export const QUESTIONS = placeQuestions()
+
+/** How many times farther from the centre the questions must be for the last one to have left the slide */
+export const SCATTER_DISTANCE = Math.max(...QUESTIONS.map(({ text, size, x, y }) => Math.min(
+  (CENTER.x + textWidth(text, size)) / Math.abs(x - CENTER.x),
+  (CENTER.y + size) / Math.abs(y - CENTER.y),
+)))

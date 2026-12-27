@@ -6,9 +6,9 @@ title: GPT-2 Small
 <SeptemberScene from="basics" to="self-attention" />
 
 <!--
-（提詞）
+九月前兩週，我先補語言模型的基礎，然後用 PyTorch 自己寫出 GPT-2 Small 的推論。
 
-兩週內用 PyTorch 實作 GPT-2 Small 推論。九月底也寫好 MMLU 評測。[click]
+[click] 這裡面我想特別講 Self-Attention，因為接下來的實驗就是在看它。
 -->
 
 ---
@@ -19,19 +19,13 @@ title: What Does BERT Look At?
 <SeptemberScene from="bert-broad" to="bert-separator" />
 
 <!--
-那剛好，我們九月底有一個 Lab，是要把一篇分析 BERT 的論文，搬到 GPT-2 上面來做。
+Self-Attention 決定模型讀到一個詞的時候，要從其他詞拿多少資訊。模型裡有很多個 head，每個看的地方不一樣。
 
-我自己覺得這個 Lab 滿有意思的地方是，即使作者已經把實驗的方法寫得很清楚了，換了一個模型以後，還是有一些地方得自己重新想過。
+九月底有一個 Lab，要把一篇分析 BERT 的論文搬到 GPT-2 上做。作者的方法寫得很清楚，可是換了模型，還是有地方得自己重新想過。
 
-我舉其中一個我自己有參與設計的實驗。
+先看 BERT。同樣讀到 went，這個 head 看得很分散，[click] 這個看下一個詞，[click] 這個看句點。
 
-（提詞）
-
-讀書會指定把 Clark 等人的分析搬到 GPT-2。先用 BERT 原論文圖 1 的四個 head 介紹觀察方法。
-
-[click] [click] [click] BERT 怎麼量　作者取 1,000 組維基百科相鄰段落。固定一個 head，把每個位置分給兩個 `[SEP]` 的權重相加，先在樣本內平均，再跨樣本平均。
-
-原論文圖 2、3 顯示，BERT 中間幾層把大量注意力分給 `[SEP]`，但 masked LM loss 對這些權重的小幅變化不太敏感。
+[click] 最後這個看的是 `[SEP]`，也就是 BERT 額外加進去、用來分隔句子的符號。論文發現，BERT 中間幾層把大量注意力放在它上面。作者的解釋是，當一個 head 找不到該看的東西，注意力就會往 `[SEP]` 跑。
 -->
 
 ---
@@ -42,42 +36,23 @@ title: What Does GPT-2 Look At?
 <SeptemberScene from="gpt2-self" to="gpt2-period" />
 
 <!--
-（提詞）
+問題是，GPT-2 沒有 `[SEP]`，讀到 went 的時候也只看得到前文，所以論文的做法不能直接照搬。
 
-杜晟甫擬計畫、寫初版。我接手時發現，GPT-2 讀到 went 還看不到文末符號。前一句的句點已經看得到，也標出了句子邊界，所以我把它列入比較，另測逗號和冠詞。
+GPT-2 一樣有 head 看自己，[click] 有 head 看前一個詞。
 
-[click] 第一次打開模型看。沿用自己寫的推論程式載入 GPT-2 Small 原版權重，取出 144 個 head 的 attention。
-
-[click] GPT-2 怎麼量　取 1,000 篇英文維基百科的開頭，在每個受測位置加總分給可見句點的權重，再跨位置平均。
+這個 Lab 的計畫和初版是晟甫寫的。我接手後想到，前一句的句點 GPT-2 看得到，也剛好標出句子的邊界。[click] 所以我把句點加進來，看 GPT-2 的注意力會不會也往這裡跑。
 -->
 
 ---
 layout: stage
 title: BERT 的 [SEP] 與 GPT-2 的句點
+transition: fade
 ---
 
 <SeptemberScene from="period-share" to="period-share" />
 
 <!--
-（提詞）
+我們拿一千篇英文維基百科的開頭來量。如果注意力平均分配，句點只會分到 2.65%。這個 head 平均給了句點將近兩成。
 
-上下兩排對照的是邊界。BERT 的 `[SEP]` 是額外加進去的，GPT-2 用來比較的句點就出現在原文裡。
-
-第一次從自己的程式裡看到，這個 head 平均把將近兩成的注意力分給了句點。 如果把注意力均分給所有可見位置，句點合計只占 2.65%。
--->
-
----
-layout: stage
-title: 句點與逗號的梯度比較
-transition: fade
----
-
-<SeptemberScene from="period-and-comma" to="period-and-comma" />
-
-<!--
-（提詞）
-
-我加了梯度檢查，改用 GPT-2 預測下一個 token 的 loss。和各自 head 裡的一般 token 比，句點的平均絕對梯度約為四分之一，逗號反而稍高。
-
-這兩個例子裡，只有 L2H6 同時呈現高注意力、低局部敏感度。還不能據此斷定拿掉句點就沒影響。
+這是我第一次用自己寫的程式，看到模型裡面在注意什麼。
 -->

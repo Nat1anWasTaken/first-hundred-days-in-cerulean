@@ -42,10 +42,10 @@ const zoom = computed(() => FILM_SCALE ** (pullBack.value - 1))
 
 /** 「Q&A」 takes the place of the four pictures and drives the questions off the slide, ever faster */
 const scatter = scene.tween({ 'filmstrip': 0, 'q-and-a': 1 }, {
-  duration: 1500,
-  delay: 150,
-  // Stepping back, they come in fast and settle slowly
-  ease: t => scene.forward.value ? t ** 2 : 1 - (1 - t) ** 2,
+  duration: 1400,
+  // They set off at some speed: starting from rest looks like a hitch after 「Q&A」 has appeared.
+  // Stepping back, they come in fast and settle slowly.
+  ease: t => scene.forward.value ? 0.4 * t + 0.6 * t ** 2 : 1 - (1 - t) ** 2,
 })
 </script>
 

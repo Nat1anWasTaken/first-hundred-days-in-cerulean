@@ -47,7 +47,9 @@ title: 前人的做法
 <PriorWorkScene from="separate" to="both-ends" />
 
 <!--
-以前也有人做過滿接近的實驗。他們把不同語言分開訓練的詞向量[click] 對齊，固定下來再訓練模型。做文件分類的效果還不錯，到了問答，跟他們論文裡主要的做法就差了一截。
+Artetxe、Ruder 跟 Yogatama 在 ACL 2020 的這篇論文裡做過類似的實驗，他們把不同語言分開訓練的詞向量[click] 對齊，固定下來，再用英文訓練一個 BERT。
+
+[click] 練完以後換其他語言來考。做文件分類的效果還不錯，像中文還有 78.3 分。到了問答就差了一截，英文有 84.2，中文只剩下 19.9。
 
 [click] 我們這次拿的是同一個多語言模型裡一起學出來的向量，[click] 而且讀跟寫都用得到這張表。
 -->
@@ -84,22 +86,28 @@ title: 輸出端的「書」
 <SoftmaxScene from="never-read" to="never-answer" />
 
 <!--
-剛才查的是模型讀進去的東西。[click] 我後來發現，右邊其實還有一個「書」。
+剛才查的是模型讀進去的東西。[click] 其實右邊還有一個「書」。模型要預測下一個 token 的時候，會拿 Transformer 的輸出跟表裡每一列做內積，每個 token 都拿到一個分數。
 
-[click] 比如說，現在正確答案是 book。[click] 其他分數不變，我只要把「書」的分數拉高一點，book 分到的機率就會變小，loss 就變大了。[click] 那我們又把中文拿掉了，所以「書」每一步都在候選裡，卻一次都不會是正確答案。
+[click] 這些分數再經過 softmax，變成機率，全部加起來剛好是 1。所以表裡每個 token，每一步都在分同一份機率。
+
+[click] 比如說，現在正確答案是 book。訓練就是要讓 book 分到的機率越高越好，loss 才會下降。
+
+[click] 可是訓練資料裡沒有中文，所以「書」每一步都在候選裡，卻一次都不會是正確答案。
 -->
 
 ---
 layout: stage
-title: 梯度能傳到哪裡
+title: 模型學會避開中文
 ---
 
-<SoftmaxScene from="two-vectors" to="push-down" />
+<SoftmaxScene from="gradient" to="avoid" />
 
 <!--
-就算我把這張表固定住，[click] 內積的另外一邊，也就是 Transformer 算出來的向量，還是會變。[click] 它還是有辦法學會把「書」的分數壓低。
+所以每一步訓練，梯度都在告訴模型：把「書」的機率再壓低一點。
 
-那最後如果它用不上中文，我怎麼知道是這張表給的資訊不夠，還是我在訓練的時候一直教它避開中文？
+[click] 就算這張表固定住，內積的另外一邊，也就是 Transformer 算出來的向量，還是會變。[click] 它只要把輸出從「書」轉開，「書」的分數就降下來了。
+
+[click] 這樣練完兩百億個 token，所有沒出現過的中文 token，在 softmax 裡都只分到很低的機率。模型一直在學的，就是避開這些 token。
 -->
 
 ---
@@ -107,10 +115,10 @@ layout: stage
 title: 訓練時的 Softmax Masking
 ---
 
-<SoftmaxScene from="baseline-590" to="mask-frozen" />
+<SoftmaxScene from="mask" to="evaluate" />
 
 <!--
-當時我們有一個從頭訓練的四語基準組，已經跑到第 590 步。[click] 我們在那裡停下來，從頭重跑。[click] 這次算 softmax 的時候，所有在訓練資料裡沒出現過的 token，先從候選裡拿掉。[click] 等到評測，再把整張詞表打開。
+所以我們在訓練的時候，把所有在訓練資料裡沒出現過的 token，先從 softmax 的候選裡拿掉。機率只在出現過的 token 之間分，「書」也就不會再被壓低。
 
-[click] 後來只重練 Transformer 的那一組，也用了這個遮罩。
+[click] 等到評測，再把整張詞表打開，中文 token 也一起分機率。
 -->

@@ -15,8 +15,18 @@ const about = (value: number): Score => ({ value, approx: true })
 /** The two small models, picking the right token among Chinese candidates */
 export const maskEffect = {
   unmasked: exact(4.473),
+  /** 4.473 minus the measured difference of 0.2858 */
   masked: about(4.187),
 }
+
+/** UTF-8 bytes of one Chinese character */
+const BYTES_PER_CHINESE_CHARACTER = 3
+
+/**
+ * How many times more probability the masked model gives the right character,
+ * as a geometric mean: 0.2858 BPB × 3 bytes ≈ 0.86 bit per character, 2^0.86 ≈ 1.8
+ */
+export const maskEffectRatio = 2 ** (0.2858 * BYTES_PER_CHINESE_CHARACTER)
 
 /** Predicting the English translation, after an unrelated or the correct source sentence */
 export const english = {

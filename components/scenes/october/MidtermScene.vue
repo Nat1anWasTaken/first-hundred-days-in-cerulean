@@ -11,6 +11,9 @@ const scene = useScene(['techniques', 'result'], props)
 
 <template>
   <SceneStage>
-    <MidtermPicture :result="scene.at('result')" />
+    <!-- Same text rendering as the recap, which zooms out from this picture -->
+    <g text-rendering="geometricPrecision">
+      <MidtermPicture :result="scene.at('result')" />
+    </g>
   </SceneStage>
 </template>

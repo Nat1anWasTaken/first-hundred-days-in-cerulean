@@ -78,7 +78,7 @@ const isHeadingReady = computed(() => scene.at('lab7') && headingBeats.value >= 
 
 <template>
   <SceneStage>
-    <g :transform="pullBackTransform(pullBack)">
+    <g class="camera" :transform="pullBackTransform(pullBack)">
       <TimeAxis :months="months" :extent="axisExtent(isWhole)" :show="!scene.at('lab7')" />
       <TimelineStop
         v-for="(node, order) in TIMELINE"
@@ -106,3 +106,10 @@ const isHeadingReady = computed(() => scene.at('lab7') && headingBeats.value >= 
     </template>
   </SceneStage>
 </template>
+
+<style scoped>
+/* Otherwise the browser lays out every text again for each frame of the zoom */
+.camera {
+  text-rendering: geometricPrecision;
+}
+</style>

@@ -1,22 +1,9 @@
 ---
 layout: stage
-title: 11/20 的實驗筆記
----
-
-<NoteScene from="results" to="shower-idea" />
-
-<!--
-這是我十一月二十號的實驗紀錄。上面這幾行，是我那天跑出來的結果，還有接下來打算試的資料配方。
-
-[click] 然後我那天洗澡的時候，想到了一個自己滿感興趣的問題，就順手記在下面這一段。
--->
-
----
-layout: stage
 title: Seen Through Geometry
 ---
 
-<NoteScene from="question" to="two-points" />
+<QuestionScene from="question" to="two-points" />
 
 <!--
 拿我們後來做的中文這一組來說，如果整個模型裡面，只有 Embedding 學過中文，中間的 Transformer 從頭到尾都沒讀過中文，那它還能不能用得上中文？

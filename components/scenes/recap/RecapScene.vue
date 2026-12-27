@@ -4,17 +4,14 @@ import type { StopId } from './timelineLayout'
 import { computed } from 'vue'
 import { useScene } from '../../../composables/useScene'
 import { TIMELINE } from '../../../data/timeline'
-import Fade from '../../stage/Fade.vue'
 import SceneStage from '../../stage/SceneStage.vue'
-import { LAB7_HEADING } from '../shared/lab7Heading'
-import Lab7Heading from '../shared/Lab7Heading.vue'
 import TimeAxis from '../shared/TimeAxis.vue'
 import { pullBackTransform } from './camera'
 import EarlierPictures from './EarlierPictures.vue'
-import { axisExtent, STOP, stopBaselines, stopPositions, timelineMonths } from './timelineLayout'
+import { axisExtent, stopPositions, timelineMonths } from './timelineLayout'
 import TimelineStop from './TimelineStop.vue'
 
-/** From the midterm result back to the whole semester, then on to Lab 7 */
+/** From the midterm result back to the whole semester, then Lab 7 alone */
 const props = defineProps<SceneRange>()
 
 const scene = useScene([
@@ -45,7 +42,7 @@ const lights = scene.keyframes<{ lit: StopId[], passed?: StopId[] }>({
   'october': { lit: OCTOBER, passed: ['start', ...SEPTEMBER] },
   'first-half': { lit: FIRST_HALF },
   'whole-semester': { lit: ALL },
-  'lab7': { lit: [] },
+  'lab7': { lit: ['lab7'], passed: ALL },
 })
 
 function brightness(id: StopId) {
@@ -53,7 +50,7 @@ function brightness(id: StopId) {
     return BRIGHTNESS.lit
   if (lights.value.passed?.includes(id))
     return BRIGHTNESS.passed
-  return FIRST_HALF.includes(id) && !scene.at('lab7') ? BRIGHTNESS.waiting : BRIGHTNESS.hidden
+  return FIRST_HALF.includes(id) ? BRIGHTNESS.waiting : BRIGHTNESS.hidden
 }
 
 // — Room for November and December
@@ -65,21 +62,12 @@ const positions = scene.tween({
 const months = computed(() => timelineMonths(isWhole.value))
 /** The new labs wait until the line has reached them */
 const newStopDelay = (id: StopId) => scene.at('whole-semester') && !FIRST_HALF.includes(id) ? 700 : 0
-
-// — 「Data Curation」 travels from its stop to the page header
-const LAB_7_ORDER = ALL.indexOf('lab7')
-const lab7Title = scene.tween({
-  'midterm-result': { x: stopPositions(true)[LAB_7_ORDER], y: stopBaselines(LAB_7_ORDER).title[0], size: STOP.titleSize },
-  'lab7': { x: LAB7_HEADING.x, y: LAB7_HEADING.titleY, size: LAB7_HEADING.titleSize },
-}, { duration: 1000, delay: 400 })
-const headingBeats = scene.beats('lab7', [1100, 1800])
-const isHeadingReady = computed(() => scene.at('lab7') && headingBeats.value >= 2)
 </script>
 
 <template>
   <SceneStage>
     <g class="camera" :transform="pullBackTransform(pullBack)">
-      <TimeAxis :months="months" :extent="axisExtent(isWhole)" :show="!scene.at('lab7')" />
+      <TimeAxis :months="months" :extent="axisExtent(isWhole)" />
       <TimelineStop
         v-for="(node, order) in TIMELINE"
         :key="node.id"
@@ -88,22 +76,10 @@ const isHeadingReady = computed(() => scene.at('lab7') && headingBeats.value >= 
         :x="positions[order]"
         :opacity="brightness(node.id)"
         :show-text="arrival >= 2"
-        :own-title="node.id !== 'lab7'"
         :delay="newStopDelay(node.id)"
       />
       <EarlierPictures :show="arrival < 1" />
     </g>
-
-    <!-- The finished heading is the first picture of the November note -->
-    <Lab7Heading v-if="isHeadingReady" />
-    <template v-else>
-      <Fade :show="isWhole" :delay="newStopDelay('lab7')" :duration="500">
-        <text class="t-title" :x="lab7Title.x" :y="lab7Title.y" :style="{ fontSize: `${lab7Title.size}px` }">{{ LAB7_HEADING.title }}</text>
-      </Fade>
-      <Fade :show="scene.at('lab7') && headingBeats >= 1">
-        <text class="t-body muted" :x="LAB7_HEADING.x" :y="LAB7_HEADING.noteY">{{ LAB7_HEADING.note }}</text>
-      </Fade>
-    </template>
   </SceneStage>
 </template>
 

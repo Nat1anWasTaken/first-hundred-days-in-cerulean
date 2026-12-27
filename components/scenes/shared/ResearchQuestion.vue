@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * The question behind the November work, in the presenter's words (the note
- * itself is in English). Shown when the idea appears and again at the end.
+ * The question behind the November work, in the presenter's words.
+ * Shown when the idea appears and again at the end.
  */
 withDefaults(defineProps<{
   /** Baseline of the first line; lines are centred */

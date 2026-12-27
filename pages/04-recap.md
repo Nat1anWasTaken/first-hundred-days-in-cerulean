@@ -16,6 +16,7 @@ title: Recap｜從九月到期中
 ---
 layout: stage
 title: Recap｜十一月和十二月
+transition: fade
 ---
 
 <RecapScene from="whole-semester" to="lab7" />

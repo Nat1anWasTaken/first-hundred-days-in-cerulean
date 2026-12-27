@@ -12,10 +12,8 @@ const props = withDefaults(defineProps<{
   /** Brightness of the whole stop */
   opacity?: number
   showText?: boolean
-  /** Off when the scene draws the title itself */
-  ownTitle?: boolean
   delay?: number
-}>(), { opacity: 1, showText: true, ownTitle: true, delay: 0 })
+}>(), { opacity: 1, showText: true, delay: 0 })
 
 const baselines = computed(() => stopBaselines(props.order))
 const leaderEnd = computed(() => AXIS.y + (isAbove(props.order) ? -STOP.leader : STOP.leader))
@@ -31,9 +29,7 @@ const fade = computed(() => ({
     <circle :cx="x" :cy="AXIS.y" r="5" fill="var(--google-ink)" />
     <g :style="{ opacity: showText ? 1 : 0, ...fade }">
       <text class="t-note muted label" :x="x" :y="baselines.label">{{ node.label }}</text>
-      <template v-if="ownTitle">
-        <text v-for="(line, i) in node.title" :key="line" class="title" :x="x" :y="baselines.title[i]" :font-size="STOP.titleSize">{{ line }}</text>
-      </template>
+      <text v-for="(line, i) in node.title" :key="line" class="title" :x="x" :y="baselines.title[i]" :font-size="STOP.titleSize">{{ line }}</text>
       <text v-for="(line, i) in node.work" :key="line" class="t-note muted" :x="x" :y="baselines.work[i]">{{ line }}</text>
     </g>
   </g>

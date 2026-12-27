@@ -17,7 +17,7 @@ import WritePath from './WritePath.vue'
 
 /** The figure from September; reading and predicting use one table; then only that table is kept */
 const STEPS = [
-  'two-points', // prelude: last picture of NoteScene
+  'two-points', // prelude: last picture of QuestionScene
   'september-figure',
   'read',
   'predict',

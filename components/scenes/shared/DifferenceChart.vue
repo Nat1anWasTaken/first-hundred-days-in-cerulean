@@ -2,12 +2,16 @@
 import { computed } from 'vue'
 import { DURATION } from '../../../composables/motion'
 import { useTween } from '../../../composables/useTween'
-import { fakeFrenchFull } from '../../../data/geometry'
 import Fade from '../../stage/Fade.vue'
 import { MARGIN } from '../../stage/layout'
 
 /** The two parts of the overall difference on one scale, finally joined head to tail */
 const props = defineProps<{
+  /** What is subtracted from what */
+  title: string
+  difference: { language: number, withinLanguage: number, total: number }
+  /** Colour of the two parts */
+  color: string
   show?: boolean
   showLanguage?: boolean
   showWithinLanguage?: boolean
@@ -15,7 +19,7 @@ const props = defineProps<{
   joined?: boolean
 }>()
 
-const { language, withinLanguage, total } = fakeFrenchFull.difference
+const { language, withinLanguage, total } = props.difference
 
 const HEADER_Y = 262
 const AXIS = { zeroX: 530, top: 310, bottom: 500, perBpb: 380 }
@@ -40,8 +44,8 @@ const bars = computed(() => [
 <template>
   <Fade :show="show">
     <text :x="MARGIN" :y="HEADER_Y">
-      <tspan class="t-heading">只改方向 − 固定 Embedding</tspan>
-      <tspan class="t-label muted" dx="14">預測誤差變化（BPB）</tspan>
+      <tspan class="t-heading">{{ title }}</tspan>
+      <tspan class="t-label muted" dx="14">預測誤差變化（BPB，越低越好）</tspan>
     </text>
     <g v-for="tick in TICKS" :key="tick">
       <line :x1="xOf(tick)" :x2="xOf(tick)" :y1="AXIS.top" :y2="AXIS.bottom" :stroke="tick ? 'var(--stage-faint)' : 'var(--google-gray)'" stroke-width="1.5" />
@@ -68,7 +72,7 @@ const bars = computed(() => [
         :width="Math.abs(bar.to - bar.from) * AXIS.perBpb"
         :height="BAR"
         rx="4"
-        fill="var(--lang-fake-fr)"
+        :fill="color"
       />
       <text
         class="t-value"
@@ -81,8 +85,8 @@ const bars = computed(() => [
 
     <Fade :show="joined" :delay="1100">
       <text class="t-label" :x="MARGIN" :y="ROW_Y.total" dominant-baseline="central">整體</text>
-      <rect :x="AXIS.zeroX" :y="ROW_Y.total - BAR / 2" :width="total * AXIS.perBpb" :height="BAR" rx="4" fill="var(--google-ink)" />
-      <text class="t-value" :x="xOf(total) + 12" :y="ROW_Y.total" dominant-baseline="central">{{ signed(total) }}</text>
+      <rect :x="xOf(Math.min(total, 0))" :y="ROW_Y.total - BAR / 2" :width="Math.abs(total) * AXIS.perBpb" :height="BAR" rx="4" fill="var(--google-ink)" />
+      <text class="t-value" :class="{ end: total < 0 }" :x="xOf(total) + (total < 0 ? -12 : 12)" :y="ROW_Y.total" dominant-baseline="central">{{ signed(total) }}</text>
     </Fade>
   </Fade>
 </template>

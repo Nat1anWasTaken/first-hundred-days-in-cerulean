@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { useScene } from '../../../composables/useScene'
+import { fakeFrenchFull } from '../../../data/geometry'
 import SceneStage from '../../stage/SceneStage.vue'
 import StageNote from '../../stage/StageNote.vue'
 import CandidateBand from './CandidateBand.vue'
-import DifferenceChart from './DifferenceChart.vue'
+import DifferenceChart from '../shared/DifferenceChart.vue'
 import FakeFrenchChart from './FakeFrenchChart.vue'
 import TaskSentence from './TaskSentence.vue'
 
@@ -60,6 +61,9 @@ const marked = scene.keyframes<'language' | 'candidate' | undefined>({
     />
     <DifferenceChart
       :show="scene.since('language-improves')"
+      title="只改方向 − 固定 Embedding"
+      :difference="fakeFrenchFull.difference"
+      color="var(--lang-fake-fr)"
       :show-language="scene.since('language-improves')"
       :show-within-language="scene.since('within-gets-worse')"
       :joined="scene.since('parts-joined')"

@@ -90,6 +90,16 @@ export const fakeFrenchFull = {
   difference: { language: -0.696, withinLanguage: 0.758, total: 0.062 },
 }
 
+/** Chinese over the full vocabulary: `frozen` before and after centering by frequency */
+export const chineseFull = {
+  before: exact(3.632),
+  after: exact(3.131),
+  /** Overall minus the score among Chinese candidates in the same evaluation (3.619, 3.061) */
+  languageError: { before: about(0.013), after: about(0.070) },
+  /** after − before; the parts are rounded one by one */
+  difference: { language: 0.057, withinLanguage: -0.557, total: -0.501 },
+}
+
 /** Dictionary lookup in the embedding table: how often the first hit is right (%) */
 export const lookup = {
   frozen: { enToZh: 48.4, newIdToOriginal: 80.0 },

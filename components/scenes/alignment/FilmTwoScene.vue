@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { DURATION } from '../../../composables/motion'
 import { useScene } from '../../../composables/useScene'
+import { fakeFrenchFull } from '../../../data/geometry'
 import ArrowPair from '../../geometry/ArrowPair.vue'
 import { FILM_PICTURES } from '../../geometry/filmstrip'
 import Filmstrip from '../../geometry/Filmstrip.vue'
@@ -10,7 +11,7 @@ import SceneStage from '../../stage/SceneStage.vue'
 import StageNote from '../../stage/StageNote.vue'
 import OpeningPicture from '../shared/OpeningPicture.vue'
 import CandidateBand from './CandidateBand.vue'
-import DifferenceChart from './DifferenceChart.vue'
+import DifferenceChart from '../shared/DifferenceChart.vue'
 
 /** End of part 2: back to the two arrows, out to the filmstrip, into part 3 */
 const STEPS = [
@@ -35,7 +36,12 @@ const focus = scene.keyframes<2 | 3 | null>({ 'parts-joined': 2, 'filmstrip': nu
 <template>
   <SceneStage>
     <CandidateBand :show="scene.at('parts-joined')" size="raised" dim />
-    <DifferenceChart :show="scene.at('parts-joined')" show-language show-within-language joined />
+    <DifferenceChart
+      :show="scene.at('parts-joined')"
+      title="只改方向 − 固定 Embedding"
+      :difference="fakeFrenchFull.difference"
+      color="var(--lang-fake-fr)"
+      show-language show-within-language joined />
     <Filmstrip :done="2" :current="3" :focus="focus">
       <template #cell-2>
         <Fade :show="scene.since('arrows-return')" :delay="350">

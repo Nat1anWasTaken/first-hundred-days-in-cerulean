@@ -5,13 +5,13 @@ import Fade from '../../stage/Fade.vue'
 import SceneStage from '../../stage/SceneStage.vue'
 import StageNote from '../../stage/StageNote.vue'
 import RainSentence from '../shared/RainSentence.vue'
-import TwoModelChart from '../shared/TwoModelChart.vue'
+import CenteringDifference from './CenteringDifference.vue'
 import CloudNames from './CloudNames.vue'
 import WeightingChart from './WeightingChart.vue'
 
 /** Centering without Chinese word frequencies, then back to the weighted version */
 const STEPS = [
-  'own-model', // prelude: last picture of LanguageShareScene
+  'difference', // prelude: last picture of LanguageShareScene
   'weighted-centers',
   'equal-weights',
   'move-cloud',
@@ -25,8 +25,8 @@ const props = defineProps<{ from?: string, to?: string }>()
 const scene = useScene(STEPS, props)
 
 // Both return to the weighted, unmoved cloud while the chart covers it
-const frequency = scene.keyframes({ 'own-model': 1, 'equal-weights': 0, 'equal-score': 1 })
-const shift = scene.keyframes({ 'own-model': 0, 'move-cloud': 1, 'equal-score': 0, 'pair-moved': 1 })
+const frequency = scene.keyframes({ 'difference': 1, 'equal-weights': 0, 'equal-score': 1 })
+const shift = scene.keyframes({ 'difference': 0, 'move-cloud': 1, 'equal-score': 0, 'pair-moved': 1 })
 
 /** The equal-weight row leaves first, then the chart */
 const chartLeft = scene.beats('pair-before', [600])
@@ -34,8 +34,8 @@ const chartLeft = scene.beats('pair-before', [600])
 
 <template>
   <SceneStage>
-    <RainSentence answer :show="scene.at('own-model') || (scene.since('weighted-score') && !chartLeft)" />
-    <TwoModelChart :show="scene.at('own-model')" :conditions="['original', 'centered']" :show-qwen="false" />
+    <RainSentence answer :show="scene.at('difference') || (scene.since('weighted-score') && !chartLeft)" />
+    <CenteringDifference :show="scene.at('difference')" />
     <Fade :show="scene.since('weighted-score') && !chartLeft">
       <WeightingChart :show-equal="scene.at('equal-score')" />
     </Fade>
@@ -51,6 +51,7 @@ const chartLeft = scene.beats('pair-before', [600])
       <CloudNames :show="scene.within('weighted-centers', 'equal-weights') || scene.at('pair-before')" />
     </Fade>
     <StageNote :show="scene.within('weighted-centers', 'move-cloud') || scene.since('pair-before')" />
+    <StageNote side="left" :show="scene.at('difference')">seed 42</StageNote>
     <StageNote side="left" :show="scene.at('weighted-centers') || scene.since('pair-before')">點越大，出現越多次</StageNote>
     <StageNote side="left" :show="scene.within('equal-weights', 'move-cloud')">每個向量等權重</StageNote>
   </SceneStage>

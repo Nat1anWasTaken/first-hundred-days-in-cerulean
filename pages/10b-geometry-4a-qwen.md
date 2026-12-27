@@ -3,10 +3,12 @@ layout: stage
 title: 借用現成的 Embedding
 ---
 
-<BorrowedModelsScene from="own-model-aside" to="trained" />
+<BorrowedModelsScene from="own-model" to="trained" />
 
 <!--
-那我能不能省掉這一步，[click] 直接借用一個現成模型的 Embedding？
+我們得先從頭訓練一個會中文的多語言模型。練完以後，整個模型裡面又只留下這張表。
+
+[click] 那我能不能省掉這一步，[click] 直接借用一個現成模型的 Embedding？
 
 所以我們找了一個 Qwen3-0.6B-Base，[click] 把它的 Embedding 拿出來，固定住。[click] 下面一樣接一個隨機初始化的三億參數 Transformer，[click] 用前面那份英、西、德、俄的資料，從頭訓練兩百億個 token。
 -->

@@ -6,6 +6,7 @@ import type { TranslationScore } from './TranslationScores.vue'
 import { computed } from 'vue'
 import { useScene } from '../../../composables/useScene'
 import { FLORES_LABEL } from '../../../data/geometry'
+import Filmstrip from '../../geometry/Filmstrip.vue'
 import SceneStage from '../../stage/SceneStage.vue'
 import StageNote from '../../stage/StageNote.vue'
 import RainSentence from '../shared/RainSentence.vue'
@@ -47,6 +48,7 @@ const STEPS = [
   'original-neighbours',
   'shuffled-neighbours',
   'pairing-only',
+  'overview', // postlude: PairingFilmstripScene, where stepping back starts from
 ] as const
 
 const props = defineProps<{ from?: string, to?: string }>()
@@ -125,15 +127,20 @@ const source = computed(() => {
     <TranslationScores :scores="translationScores" :show="isTranslating" />
 
     <VectorNeighbours :show="scene.within('original-neighbours', 'shuffled-neighbours')" :swapped="scene.since('shuffled-neighbours')" />
-    <PairingPictures
-      :arrangement="arrangement"
-      :points-to-mean="pointsToMean"
-      :other-batch="scene.at('other-batch')"
-      :show-mean="scene.within('one-model', 'zh-mean')"
-      :show-shuffle="scene.since('copy-original')"
-      :swapped="scene.since('swap-labels') && !scene.at('original-neighbours')"
-      :fake-french="scene.within('french-task', 'fr-shuffle')"
-    />
+    <!-- The camera stays in the cell, where cell and slide coordinates are equal -->
+    <Filmstrip :done="1" :current="2" :focus="scene.at('overview') ? null : 1">
+      <template #cell-1>
+        <PairingPictures
+          :arrangement="arrangement"
+          :points-to-mean="pointsToMean"
+          :other-batch="scene.at('other-batch')"
+          :show-mean="scene.within('one-model', 'zh-mean')"
+          :show-shuffle="scene.since('copy-original')"
+          :swapped="scene.since('swap-labels') && !scene.at('original-neighbours')"
+          :fake-french="scene.within('french-task', 'fr-shuffle')"
+        />
+      </template>
+    </Filmstrip>
     <MeanOfTraining
       v-for="y in PAIR_ROWS"
       :key="y"
@@ -143,6 +150,6 @@ const source = computed(() => {
     />
 
     <StageNote side="left" :show="isTranslating">{{ FLORES_LABEL }}</StageNote>
-    <StageNote>{{ scene.within('two-models', 'fr-shuffle') ? '連線為示意' : '示意' }}</StageNote>
+    <StageNote :show="!scene.at('overview')">{{ scene.within('two-models', 'fr-shuffle') ? '連線為示意' : '示意' }}</StageNote>
   </SceneStage>
 </template>

@@ -11,7 +11,7 @@ import OpeningPicture from '../shared/OpeningPicture.vue'
 const STEPS = [
   'pairing-only', // prelude: last picture of PairingScene
   'overview',
-  'part-two',
+  'part-two', // postlude: BrokenAlignmentScene, where stepping back starts from
 ] as const
 
 const props = defineProps<{ from?: string, to?: string }>()

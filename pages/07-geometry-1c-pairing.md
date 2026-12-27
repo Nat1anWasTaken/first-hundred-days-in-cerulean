@@ -130,10 +130,8 @@ layout: stage
 title: 縮影 ①
 ---
 
-<PairingFilmstripScene from="overview" to="part-two" />
+<PairingFilmstripScene from="overview" to="overview" />
 
 <!--
 前面我們看到，就算兩個「書」看起來還是一樣，只要換掉它原本配到的向量，對英文的幫助就幾乎消失了。
-
-[click] 我一開始的猜想是，「書」跟 book 在這張表裡對得起來，所以模型處理 book 的經驗也能用在「書」上。如果這個解釋成立，那把兩種語言之間的對齊破壞掉，剛才看到的幫助應該也會跟著消失。
 -->

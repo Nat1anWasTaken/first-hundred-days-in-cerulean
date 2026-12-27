@@ -16,7 +16,7 @@ import { SCAN_PACE, scanTimes } from '../shared/promptScan'
 import PromptPair from '../shared/PromptPair.vue'
 import CenteredEnglishChart from './CenteredEnglishChart.vue'
 
-/** Does the centred model get more out of a Chinese sentence? Ends on the four pictures. */
+/** Does the centred model get more out of a Chinese sentence? Ends on the filmstrip. */
 const STEPS = [
   'pair-moved', // prelude: last picture of FrequencyScene
   'prompt',
@@ -58,6 +58,8 @@ const points = computed<CenteredPoint[]>(() => [
   ...laterPoints.value,
 ])
 
+const focus = scene.keyframes<4 | null>({ 'pair-moved': 4, 'filmstrip': null })
+
 /** The closing picture shows the move once more */
 const movedAgain = scene.beats('centers-coincide', [600])
 </script>
@@ -71,7 +73,7 @@ const movedAgain = scene.beats('centers-coincide', [600])
       <CenteredEnglishChart :points="points" :show-gaps="scene.since('compare-distances')" />
     </Fade>
     <Fade :show="scene.since('centers-coincide')" :delay="200">
-      <Filmstrip :done="4" :focus="scene.since('filmstrip') ? null : 4">
+      <Filmstrip :done="4" :focus="focus">
         <!-- Equal to FilmPicture 4 once the cloud has moved -->
         <template #cell-4>
           <PointClouds v-bind="FILM_PICTURES.centering" :shift="movedAgain" show-distance />

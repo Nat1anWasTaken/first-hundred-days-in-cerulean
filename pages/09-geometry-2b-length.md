@@ -154,7 +154,7 @@ layout: stage
 title: 拆開 0.062
 ---
 
-<DecompositionScene from="share-of-fake-french" to="parts-joined" />
+<DecompositionScene from="share-of-fake-french" to="arrows-return" />
 
 <!--
 還記得前面我們猜「雨」的時候，把這個分數拆成兩部分嗎？同樣地，我們可以先看模型分了多少機率給 Fake-French，[click] 再看它在這些候選裡，有沒有選到對的字。
@@ -162,6 +162,8 @@ title: 拆開 0.062
 [click] 只讓向量改方向的這組，分給 Fake-French 的機率更多了。[click] 可是在 Fake-French 裡面，反而更難猜到正確的字。[click] 兩邊一加，幾乎剛好抵銷。
 
 所以看整體分數，這兩個模型很接近。要知道它們有多依賴原本的配對，我們得真的把配對換掉，再看各自損失多少。
+
+[click]
 -->
 
 ---
@@ -169,10 +171,8 @@ layout: stage
 title: 縮影 ②
 ---
 
-<FilmTwoScene from="arrows-return" to="part-three" />
+<FilmTwoScene from="filmstrip" to="filmstrip" />
 
 <!--
-[click] [click] 剛才我們改了好幾次 Embedding，Transformer 讀的訓練資料一直都一樣。它雖然沒讀過中文，可是同時讀過英文、西班牙文、德文跟俄文。所以它其實已經有用同一個模型處理好幾種語言的經驗了。
-
-那如果我讓這個 Transformer 從頭到尾只讀英文，它還能不能用上中文？
+（停一拍）
 -->

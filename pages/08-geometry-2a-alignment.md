@@ -3,10 +3,14 @@ layout: stage
 title: 破壞對齊
 ---
 
-<BrokenAlignmentScene from="answer-is-book" to="table-only" />
+<BrokenAlignmentScene from="opening" to="table-only" />
 
 <!--
-我們有一組實驗，在跑之前就預期原本的對齊會被破壞。我們回到剛才正確答案是 book 的那一步。
+我一開始的猜想是，「書」跟 book 在這張表裡對得起來，所以模型處理 book 的經驗也能用在「書」上。如果這個解釋成立，那把兩種語言之間的對齊破壞掉，剛才看到的幫助應該也會跟著消失。
+
+[click] 講了這麼多，我們好像還沒驗證過，一開始的假設到底對不對。我們剛剛做的事情，都是基於 Embedding 被凍住，那現在我們來解凍它看看。
+
+我們回到剛才正確答案是 book 的那一步。
 
 [click] 這次我把「書」放回候選裡，[click] Embedding 也跟著訓練。現在每次預測 book，「書」都會被當成錯的答案。[click] 跟剛才不一樣的是，梯度這次還會一路傳回「書」自己的向量。
 

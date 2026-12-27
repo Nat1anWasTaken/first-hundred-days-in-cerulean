@@ -16,13 +16,29 @@ export const FILM_PICTURES = {
   centering: { panX: -160, panY: 50, labelScale: 2.1 },
 } as const
 
+/** The question each part asks, set below its picture in these two lines */
+export const FILM_QUESTIONS = {
+  1: ['只有 Embedding 學過中文，', '模型還能用上中文嗎？'],
+  2: ['模型用得上中文，', '靠的是跟英文對齊嗎？'],
+  3: ['Transformer 只讀英文，', '還能用上中文嗎？'],
+  4: ['借用現成模型的 Embedding', '也用得上中文嗎？'],
+} as const
+
+/** Baseline of the first line below the picture, and distance to the second */
+export const CAPTION = { offset: 32, lineHeight: 24 } as const
+
 export const CELL = {
   width: 205,
   gap: 20,
   height: 205 * STAGE.height / STAGE.width,
 } as const
 
-const CELL_LEFT = (STAGE.width - 4 * CELL.width - 3 * CELL.gap) / 2
-export const CELL_TOP = (STAGE.height - CELL.height) / 2
+export type FilmPart = keyof typeof FILM_QUESTIONS
+export const FILM_PARTS: FilmPart[] = [1, 2, 3, 4]
 
-export const cellX = (index: number) => CELL_LEFT + index * (CELL.width + CELL.gap)
+const LEFT = (STAGE.width - FILM_PARTS.length * CELL.width - (FILM_PARTS.length - 1) * CELL.gap) / 2
+/** Picture and question are centred together */
+const TOP = (STAGE.height - CELL.height - CAPTION.offset - CAPTION.lineHeight) / 2
+
+/** Top left corner of a cell */
+export const cellPosition = (part: FilmPart) => ({ x: LEFT + (part - 1) * (CELL.width + CELL.gap), y: TOP })

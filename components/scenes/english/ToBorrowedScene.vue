@@ -10,7 +10,7 @@ import OpeningPicture from '../shared/OpeningPicture.vue'
 const STEPS = [
   'two-bands', // prelude: last picture of EnglishOnlyScene
   'overview',
-  'source-model',
+  'source-model', // postlude: BorrowedModelsScene, where stepping back starts from
 ] as const
 
 const props = defineProps<{ from?: string, to?: string }>()

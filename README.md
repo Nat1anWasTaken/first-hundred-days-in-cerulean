@@ -51,7 +51,7 @@ scene.tween({ original: 0, shuffled: 1 })                // the same, moving smo
 scene.beats('shuffled', [400, 900])                      // timed parts inside one step
 ```
 
-One scene can span several slides. A slide entered from its neighbour starts in the state just outside its own range and animates into it, so a slide change looks like a click, forwards and backwards. A step commented as *prelude* is never rested on; it repeats the last picture of the scene before and lets the new scene move on from there.
+One scene can span several slides. A slide entered from its neighbour starts in the state just outside its own range and animates into it, so a slide change looks like a click, forwards and backwards. A step commented as *prelude* is never rested on; it repeats the last picture of the scene before and lets the new scene move on from there. A *postlude* is the same at the other end: the next scene's first picture, where stepping back starts from.
 
 ### Common edits
 
@@ -59,6 +59,7 @@ One scene can span several slides. A slide entered from its neighbour starts in 
 - **Change what a click does:** move the step name in the scene's `keyframes`, or change `from` / `to` in `pages/`.
 - **Split or join slides:** give the same scene two ranges on two slides, or one longer range on one slide. Then check that the notes have one `[click]` per click.
 - **Change the pace:** `composables/motion.ts` holds the default durations (`fade`, `base`, `move`, `slow`), in CSS available as `--motion-fade` and `--motion-move`. Timings that belong to one moment, such as `beats` and delays, are in the scene; the pace of the prompt cursor is in `components/scenes/shared/promptScan.ts`.
+- **Change the question below a filmstrip picture:** `FILM_QUESTIONS` in `components/geometry/filmstrip.ts`.
 - **Change a colour:** `styles/stage.css`. Chinese is blue, English green, Spanish yellow, German red, Russian grey, Fake-French purple, everywhere.
 
 ### Good to know

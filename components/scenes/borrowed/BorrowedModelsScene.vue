@@ -2,10 +2,12 @@
 import type { ComparedModel } from '../shared/EnglishComparison.vue'
 import type { PartsLayout } from '../shared/englishLayout'
 import { computed } from 'vue'
+import { DURATION } from '../../../composables/motion'
 import { useScene } from '../../../composables/useScene'
 import { english } from '../../../data/geometry'
 import { FOUR_LANGUAGES } from '../../../data/languages'
 import { BOOK_INDEX } from '../../../data/prompts'
+import Filmstrip from '../../geometry/Filmstrip.vue'
 import { FIGURE } from '../../geometry/modelFigure'
 import ModelFigure from '../../geometry/ModelFigure.vue'
 import PromptExample from '../../geometry/PromptExample.vue'
@@ -18,9 +20,10 @@ import ModelParts from '../shared/ModelParts.vue'
 import { COMPARED } from './compared'
 import ModelSign from './ModelSign.vue'
 
-/** ④ Two embeddings, each under lock with a new Transformer; then the English scores */
+/** ④ The fourth cell opens. Two embeddings, each under lock with a new Transformer; then the English scores */
 const STEPS = [
-  'own-model', // prelude: <OpeningPicture :part="4" />
+  'filmstrip', // prelude: last picture of ToBorrowedScene
+  'own-model', // equals <OpeningPicture :part="4" />
   'own-model-aside',
   'qwen-arrives',
   'embeddings-taken',
@@ -52,7 +55,7 @@ const partWidth = table.width * scale
 const tableBottom = TABLE_Y + table.height * scale
 const transformerBottom = TRANSFORMER_TOP + transformer.height * scale
 
-const sourcePlace = (column: number) => column === 0 && scene.at('own-model')
+const sourcePlace = (column: number) => column === 0 && !scene.since('own-model-aside')
   ? { x: 0, y: 0, scale: 1 }
   : { x: COLUMN_CENTER[column] - 490 * scale, y: SOURCE.y, scale }
 
@@ -105,53 +108,61 @@ const models = computed<ComparedModel[]>(() => [
 
 <template>
   <SceneStage>
-    <Fade v-for="column in columns" :key="column.id" :show="column.show">
-      <!-- The complete model stays behind while a copy of its table moves out -->
-      <Fade :show="showsSource">
-        <ModelFigure
-          v-bind="column.sourcePlace"
-          :size="column.sourceSize"
-          :table-color="column.color"
-          :table-seed="column.tableSeed"
-          :show-band="column.id === 'own'"
-          :band-languages="column.id === 'own' ? [...FOUR_LANGUAGES, 'zh'] : []"
-          :trained-on="column.id === 'own' ? [...FOUR_LANGUAGES, 'zh'] : []"
-          trained
-        />
-      </Fade>
-      <Fade :show="showsSource && !scene.at('own-model')" :delay="400">
-        <text class="t-heading middle" :x="column.center" :y="HEADING_Y">{{ column.source }}</text>
-      </Fade>
-      <Fade :show="!showsSource && !asSigns" :delay="400">
-        <text class="t-heading middle" :x="column.center" :y="HEADING_Y">{{ column.name }}</text>
-      </Fade>
+    <!-- The camera stays in the cell, where cell and slide coordinates are equal -->
+    <Filmstrip :done="3" :current="4" :focus="scene.since('own-model') ? 4 : null">
+      <template #cell-4>
+        <Fade :show="scene.since('own-model')" :duration="DURATION.base">
+          <Fade v-for="column in columns" :key="column.id" :show="column.show">
+            <!-- The complete model stays behind while a copy of its table moves out -->
+            <Fade :show="showsSource">
+              <ModelFigure
+                v-bind="column.sourcePlace"
+                :size="column.sourceSize"
+                :table-color="column.color"
+                :table-seed="column.tableSeed"
+                :show-band="column.id === 'own'"
+                :band-languages="column.id === 'own' ? [...FOUR_LANGUAGES, 'zh'] : []"
+                :trained-on="column.id === 'own' ? [...FOUR_LANGUAGES, 'zh'] : []"
+                trained
+              />
+            </Fade>
+            <Fade :show="showsSource && scene.since('own-model-aside')" :delay="400">
+              <text class="t-heading middle" :x="column.center" :y="HEADING_Y">{{ column.source }}</text>
+            </Fade>
+            <Fade :show="!showsSource && !asSigns" :delay="400">
+              <text class="t-heading middle" :x="column.center" :y="HEADING_Y">{{ column.name }}</text>
+            </Fade>
 
-      <g fill="none" stroke="var(--google-gray)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <Fade :show="scene.within('new-transformers', 'trained')">
-          <path :d="`M${column.center} ${tableBottom + ARROW_GAP}V${TRANSFORMER_TOP - ARROW_GAP}m-6 -8l6 8l6 -8`" />
-        </Fade>
-        <Fade :show="scene.at('trained')">
-          <path :d="strokeUp(column.center, BAND_Y - ARROW_GAP, transformerBottom + ARROW_GAP)" />
-        </Fade>
-      </g>
-      <ModelParts
-        :layout="column.layout"
-        :languages="FOUR_LANGUAGES"
-        band-side="below"
-        :as-sign="asSigns"
-        :show-transformer="scene.since('new-transformers')"
-        :show-band="scene.since('trained')"
-        :trained="scene.since('trained')"
-        :pinned="!showsSource"
-        :table-color="column.color"
-        :table-seed="column.tableSeed"
-      />
-      <Fade :show="asSigns" :delay="700" :duration="250">
-        <ModelSign :x="SIGN_X" :y="column.rowY" :name="column.name" :embedding="column.embedding" />
-      </Fade>
-    </Fade>
+            <g fill="none" stroke="var(--google-gray)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <Fade :show="scene.within('new-transformers', 'trained')">
+                <path :d="`M${column.center} ${tableBottom + ARROW_GAP}V${TRANSFORMER_TOP - ARROW_GAP}m-6 -8l6 8l6 -8`" />
+              </Fade>
+              <Fade :show="scene.at('trained')">
+                <path :d="strokeUp(column.center, BAND_Y - ARROW_GAP, transformerBottom + ARROW_GAP)" />
+              </Fade>
+            </g>
+            <ModelParts
+              :layout="column.layout"
+              :languages="FOUR_LANGUAGES"
+              band-side="below"
+              :as-sign="asSigns"
+              :show-transformer="scene.since('new-transformers')"
+              :show-band="scene.since('trained')"
+              :trained="scene.since('trained')"
+              :pinned="!showsSource"
+              :table-color="column.color"
+              :table-seed="column.tableSeed"
+            />
+            <Fade :show="asSigns" :delay="700" :duration="250">
+              <ModelSign :x="SIGN_X" :y="column.rowY" :name="column.name" :embedding="column.embedding" />
+            </Fade>
+          </Fade>
 
-    <EnglishComparison :models="models" :show="scene.since('unrelated-scores')" />
+          <EnglishComparison :models="models" :show="scene.since('unrelated-scores')" />
+        </Fade>
+      </template>
+    </Filmstrip>
+
     <StageNote :show="asSigns">{{ scene.since('unrelated-scores') ? '例句為示意' : '示意' }}</StageNote>
     <template #html>
       <!-- Waits until the models have left its place -->

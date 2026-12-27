@@ -106,7 +106,7 @@ layout: stage
 title: 置中前後的英文譯文
 ---
 
-<EnglishAfterCenteringScene from="empty-chart" to="compare-distances" />
+<EnglishAfterCenteringScene from="empty-chart" to="centers-coincide" />
 
 <!--
 我們再拿最開始那句「姐姐把書借給弟弟」來試。[click] 給它正確的中文原文，預測下面的英文，誤差原本是 0.86 BPB 左右。[click] 置中以後，反而升到了 0.92。
@@ -114,15 +114,17 @@ title: 置中前後的英文譯文
 那會不會只是英文變難猜了？[click] 上面放無關的中文，誤差也有上升，可是只從 1.13 到 1.15。[click] 你看這兩欄，上下兩個數字的距離還縮小了一點。
 
 所以在這個模型上，平移以後，它更會從中文字裡挑到對的字。可是用同一句中文去幫它猜英文，能省下來的 bit 反而少了一點。
+
+[click]
 -->
 
 ---
 layout: stage
-title: 四張縮影
+title: 第四次縮影
 ---
 
-<EnglishAfterCenteringScene from="centers-coincide" to="filmstrip" />
+<EnglishAfterCenteringScene from="filmstrip" to="filmstrip" />
 
 <!--
-[click] （停一拍）
+（停一拍）
 -->

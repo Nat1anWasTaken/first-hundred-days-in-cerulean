@@ -25,8 +25,10 @@ const STEPS = [
   'rain-answer',
   'multilingual-score',
   'frozen-score',
-  'random-model',
-  'random-trained',
+  'random-model', // the chart makes room for the third model
+  'random-train',
+  'random-unchanged',
+  'random-row', // back to the chart
   'random-score',
   'shu-and-rain',
   'second-shu',
@@ -41,7 +43,7 @@ const view = scene.keyframes<RainView>({
 })
 const models = scene.keyframes<ModelId[]>({
   'english-result': ['multilingual', 'frozen'],
-  'random-model': ['multilingual', 'frozen', 'random'],
+  'random-row': ['multilingual', 'frozen', 'random'],
   'shu-and-rain': ['random'],
 })
 const scores = scene.keyframes<RainScore[]>({
@@ -52,7 +54,10 @@ const scores = scene.keyframes<RainScore[]>({
   'shu-and-rain': ['random'],
 })
 
-const showTask = computed(() => scene.within('rain-sentence', 'random-score'))
+const isIntroducing = computed(() => scene.within('random-model', 'random-unchanged'))
+/** Random is only marked as trained after its data has arrived */
+const trainingBeats = scene.beats('random-train', [900])
+const showTask = computed(() => scene.within('rain-sentence', 'random-score') && !isIntroducing.value)
 
 /** Chinese candidates next to the sentence; 「雨」 lights up as the right one */
 const CANDIDATES = { x: 330, y: 32, width: 560, height: 40 }
@@ -80,17 +85,24 @@ const reveal = computed(() => scene.since('second-shu') ? 3 : scene.since('shu-a
     </Fade>
 
     <!-- Below the English chart from the start, so the model names never blink -->
-    <RainScores
-      :view="view"
-      :models="models"
-      :scores="scores"
-      :show-scale="scene.since('rain-sentence')"
-      :quiet-reference="scene.since('random-score')"
-    />
+    <Fade :show="!isIntroducing">
+      <RainScores
+        :view="view"
+        :models="models"
+        :scores="scores"
+        :show-scale="scene.since('rain-sentence')"
+        :quiet-reference="scene.since('random-score')"
+      />
+    </Fade>
     <Fade :show="scene.at('english-result')">
       <FirstResultChart />
     </Fade>
-    <RandomTraining :show="scene.within('random-model', 'random-trained')" :trained="scene.since('random-trained')" />
+    <RandomTraining
+      :show="isIntroducing"
+      :fed="scene.since('random-train')"
+      :trained="scene.since('random-train') && trainingBeats > 0"
+      :show-unchanged="scene.since('random-unchanged')"
+    />
 
     <PairingDiagram v-bind="LARGE_DIAGRAM" :points="reveal > 0" :reveal="reveal" :lit-repeat="scene.since('second-shu')" />
 

@@ -1,71 +1,63 @@
 <script setup lang="ts">
-import { FOUR_LANGUAGES, LANGUAGES } from '../../../data/languages'
-import EmbeddingTable from '../../geometry/EmbeddingTable.vue'
-import LanguageBand from '../../geometry/LanguageBand.vue'
-import { CHART } from '../../charts/layout'
+import { TRAINING } from '../../../data/experiments'
+import { MODELS } from '../../../data/models'
+import { FIGURE, rowCenter, UNSEEN_ROWS } from '../../geometry/modelFigure'
+import ModelFigure from '../../geometry/ModelFigure.vue'
 import Fade from '../../stage/Fade.vue'
-import { MODEL_ROWS } from './layout'
+import { MARGIN } from '../../stage/layout'
 
-/** Training from random vectors, in the still empty chart row: 「書」 and 「雨」 never change */
-defineProps<{ show: boolean, trained: boolean }>()
+/** How Random was trained: table and Transformer from scratch, while 「書」 and 「雨」 never change */
+defineProps<{
+  show: boolean
+  /** The training data is shown */
+  fed: boolean
+  /** Transformer and seen rows have learned from it */
+  trained: boolean
+  /** Points out that the unseen rows still have their first values */
+  showUnchanged: boolean
+}>()
 
-const BAND = { x: 350, width: 190, height: 24 }
-const TABLE = { x: 602, width: 200, height: 84, rows: 6 }
-const ROW_HEIGHT = TABLE.height / TABLE.rows
-/** Table rows, counted from the top */
-const TRAINED_ROWS = [{ row: 0, language: 'en' }, { row: 2, language: 'es' }, { row: 3, language: 'de' }, { row: 5, language: 'ru' }] as const
-const UNSEEN_ROWS = [{ row: 1, character: '書' }, { row: 4, character: '雨' }]
-
-/** Interrupts the grid of the chart, so that the drawing does not read as data */
-const CLEARED = { x: CHART.x - 2, y: -2, width: CHART.width + 4, height: TABLE.height + 4 }
-
-const rowY = (row: number) => (row + 0.5) * ROW_HEIGHT
+const { band, transformer, table } = FIGURE
+const RIGHT = table.x + table.width
+const ROWS = UNSEEN_ROWS.map((row, i) => ({ y: rowCenter(row), character: ['書', '雨'][i] }))
+/** Joins the two rows to their remark */
+const BRACKET = { x: RIGHT + 58, top: ROWS[0].y, bottom: ROWS[1].y }
 </script>
 
 <template>
-  <Fade :show="show" :delay="450">
-    <g :transform="`translate(0 ${MODEL_ROWS.random - TABLE.height / 2})`">
-      <rect v-bind="CLEARED" fill="white" />
-      <g :transform="`translate(${BAND.x} 16)`">
-        <LanguageBand :width="BAND.width" :height="BAND.height" :languages="FOUR_LANGUAGES" />
-        <text class="t-label muted" y="48">訓練時遮掉未見 token</text>
+  <Fade :show="show" :delay="300">
+    <text class="t-title" :x="MARGIN" :y="band.y + 23">{{ MODELS.random.name }}</text>
+    <ModelFigure
+      :trained-on="trained ? MODELS.random.languages : []"
+      :band-languages="MODELS.random.languages"
+      :band-amount="TRAINING.amount"
+      :show-band="fed"
+      table-color="var(--google-ink)"
+      :table-seed="23"
+      :drift="trained ? 1 : 0"
+      :locked-rows="UNSEEN_ROWS"
+    >
+      <g v-for="{ y, character } in ROWS" :key="character">
+        <rect
+          :x="table.x - 3"
+          :y="y - 13"
+          :width="table.width + 6"
+          height="26"
+          rx="5"
+          fill="var(--lang-zh)"
+          fill-opacity="0.12"
+          stroke="var(--lang-zh)"
+          stroke-width="2.5"
+        />
+        <text :x="RIGHT + 16" :y="y" dominant-baseline="central" style="font-size: 28px; font-weight: 500">{{ character }}</text>
       </g>
-      <path
-        :d="`M${BAND.x + BAND.width + 10} 28H${TABLE.x - 22}m-8 -6l8 6l-8 6`"
-        fill="none"
-        stroke="var(--google-gray)"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-      <rect
-        v-for="{ row, language } in TRAINED_ROWS"
-        :key="row"
-        :x="TABLE.x - 11"
-        :y="rowY(row) - 5"
-        width="6"
-        height="10"
-        rx="2"
-        :fill="LANGUAGES[language].color"
-      />
-      <EmbeddingTable
-        :x="TABLE.x"
-        :width="TABLE.width"
-        :height="TABLE.height"
-        :rows="TABLE.rows"
-        :columns="14"
-        :drift="trained ? 1 : 0"
-        :locked-rows="UNSEEN_ROWS.map(r => r.row)"
-        :highlights="UNSEEN_ROWS.map(({ row }) => ({ row, color: 'var(--lang-zh)' }))"
-      />
-      <text
-        v-for="{ row, character } in UNSEEN_ROWS"
-        :key="character"
-        class="t-body"
-        :x="TABLE.x + TABLE.width + 12"
-        :y="rowY(row)"
-        dominant-baseline="central"
-      >{{ character }}</text>
-    </g>
+      <Fade :show="fed">
+        <text class="t-label muted" :x="RIGHT + 14" :y="transformer.y + transformer.height / 2" dominant-baseline="central">訓練時遮掉未見 token</text>
+      </Fade>
+      <Fade :show="showUnchanged">
+        <path :d="`M${BRACKET.x} ${BRACKET.top}h8V${BRACKET.bottom}h-8`" fill="none" stroke="var(--lang-zh)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        <text class="t-body" :x="BRACKET.x + 22" :y="(BRACKET.top + BRACKET.bottom) / 2" dominant-baseline="central" style="font-weight: 500">還是隨機初始值</text>
+      </Fade>
+    </ModelFigure>
   </Fade>
 </template>

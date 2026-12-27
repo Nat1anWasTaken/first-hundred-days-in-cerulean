@@ -16,12 +16,25 @@ layout: stage
 title: Random
 ---
 
-<RandomVectorsScene from="random-model" to="random-score" />
+<RandomVectorsScene from="random-model" to="random-unchanged" />
 
 <!--
-那 3.618 算不算好？我們可以拿前面跑到第 590 步、停下來重練的四語模型來比。這一組連 Embedding 都是從頭練的。
+那 3.618 算不算好？我們可以拿另一個四語模型來比，它也是三億個參數。剛才那一組的 Embedding 是搬過來的，這一組連 Embedding 都是隨機初始化，從頭開始練。
 
-[click] 這一組訓練的時候，這些中文字一次都沒出現過，算 softmax 的時候也都遮掉了。整個模型練完，「書」跟「雨」的向量還是當初隨機抽到的樣子。
+[click] 它讀的一樣是英文、西班牙文、德文跟俄文，兩百億個 token。算 softmax 的時候，沒出現過的 token 也一樣先遮掉。
+
+[click] 這些中文字在訓練資料裡一次都沒出現過，又被遮掉了，所以它們的向量從頭到尾都沒有更新。整個模型練完，「書」跟「雨」的向量還是當初隨機抽到的樣子。所以我們就叫它 Random。
+-->
+
+---
+layout: stage
+title: Random 猜「雨」
+---
+
+<RandomVectorsScene from="random-row" to="random-score" />
+
+<!--
+那我們回到剛才這張圖，讓 Random 也來猜「雨」。
 
 [click] 結果是 3.498，甚至比拿到多語言 Embedding 的那一組還低一點。
 -->

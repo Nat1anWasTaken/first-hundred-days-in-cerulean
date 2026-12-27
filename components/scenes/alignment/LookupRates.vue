@@ -5,7 +5,7 @@ import { useTween } from '../../../composables/useTween'
 import { FRENCH_LOST_AT, lookup } from '../../../data/geometry'
 import Fade from '../../stage/Fade.vue'
 import { MARGIN } from '../../stage/layout'
-import { formatRate, HEADER_Y, HIGHER_IS_BETTER } from './layout'
+import { formatRate, HEADER_Y, HIGHER_IS_BETTER, LOOKUP_METRIC } from './layout'
 
 /**
  * Hit rates of the trainable, unmasked model before and after training. Levels
@@ -61,7 +61,7 @@ const afterX = BAR.width + BAR.gap
 <template>
   <Fade :show="show">
     <text :x="MARGIN" :y="HEADER_Y">
-      <tspan class="t-heading">查詞命中率</tspan>
+      <tspan class="t-heading">查詞命中率 {{ LOOKUP_METRIC }}</tspan>
       <tspan class="t-label muted">{{ HIGHER_IS_BETTER }}</tspan>
     </text>
 

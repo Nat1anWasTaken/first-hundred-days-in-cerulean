@@ -1,14 +1,14 @@
 ---
 layout: stage
-title: 查詞時看不到長度
+title: 查詞只看方向
 ---
 
-<ArrowLengthScene from="same-length" to="scale-of-groups" />
+<ArrowLengthScene from="direction-only" to="scale-of-groups" />
 
 <!--
-查詞的時候，我們先把兩根箭頭調成一樣長。[click] 所以我把 book 沿著原來的方向拉長，它跟「書」的夾角沒變，[click] 查詞的結果也一樣。
+因為 BLI P@1 只看方向，不看長度。[click] 所以就算我把 book 沿著原來的方向拉長，它跟「書」的夾角沒變，[click] 查詞的結果也一樣。
 
-[click] 可是送進 Transformer 的時候，這個長度差還在。[click] 我們把訓練完的向量分兩組來量，英、西、德、俄這一組的尺度，已經是中文的 5.6 倍了。
+[click] 可是 Transformer 讀到的是整個向量，長度也包含在裡面。[click] 我們把訓練完的向量分兩組來量，英、西、德、俄這一組的尺度，已經是中文的 5.6 倍了。
 
 模型平常讀到的向量這麼長。現在換成「書」，會不會因為向量太短，模型就用不太上了？
 -->
@@ -47,7 +47,7 @@ title: 打亂配對再放大
 <ScaleTestScene from="pairing-returns" to="columns-become-rows" />
 
 <!--
-那我們把「書、雨、書」拿回來。[click] 先打亂中文字和向量的配對，兩個「書」看起來還是一樣。現在照剛才的倍數再放大一次。
+那我們把「書、雨、書」拿回來。[click] 下面這排做了 Shuffle，兩個「書」看起來還是一樣，可是它們拿到的已經不是原本的向量，也就是說，原來的配對被破壞了。現在照剛才的倍數再放大一次。
 
 如果只是更容易分辨哪些字一樣，換完應該也會進步這麼多。如果改善跟原本的配對有關，洗牌後再放大，幫助就會變小。
 

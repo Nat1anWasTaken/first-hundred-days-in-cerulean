@@ -3,10 +3,12 @@ import { useScene } from '../../../composables/useScene'
 import Fade from '../../stage/Fade.vue'
 import SceneStage from '../../stage/SceneStage.vue'
 import StageNote from '../../stage/StageNote.vue'
+import { MARGIN } from '../../stage/layout'
 import BrokenAlignmentPicture from '../shared/BrokenAlignmentPicture.vue'
 import FrenchLookup from './FrenchLookup.vue'
 import LookupDemo from './LookupDemo.vue'
 import LookupRates from './LookupRates.vue'
+import { HEADER_Y, LOOKUP_METRIC } from './layout'
 import { TABLE_ONLY } from './tableOnly'
 
 /** How a word is looked up in the table, then how often that works */
@@ -32,6 +34,12 @@ const scene = useScene(STEPS, props)
   <SceneStage>
     <Fade :show="scene.at('table-only')">
       <BrokenAlignmentPicture v-bind="TABLE_ONLY" :masked="false" :pinned="false" trained />
+    </Fade>
+    <Fade :show="scene.within('candidates', 'french-original')" :delay="300">
+      <text :x="MARGIN" :y="HEADER_Y">
+        <tspan class="t-heading">{{ LOOKUP_METRIC }}</tspan>
+        <tspan class="t-label muted" dx="10">Bilingual Lexicon Induction</tspan>
+      </text>
     </Fade>
     <LookupDemo
       :show="scene.within('candidates', 'dictionary')"

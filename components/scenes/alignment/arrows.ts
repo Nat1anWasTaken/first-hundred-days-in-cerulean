@@ -5,7 +5,7 @@ const { bookAngle, shuAngle, bookLength, shuLength } = FILM_PICTURES.arrows
 
 /** 「書」 and book during the lookup */
 export const ARROWS = { x: 240, y: 400, scale: 1.35, bookAngle, shuAngle, labelScale: 1.3 }
-export const LENGTH = { book: bookLength, shu: shuLength, unit: 100 }
+export const LENGTH = { book: bookLength, shu: shuLength }
 
 /** 「書」 and book during training with fixed lengths */
 export const TRAINING_ARROWS = { x: 490, y: 336, scale: 1.3, shuAngle, labelScale: 1.2 }

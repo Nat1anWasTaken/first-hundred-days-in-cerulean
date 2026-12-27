@@ -1,14 +1,10 @@
 ---
 layout: cover
 title: First hundred days in Cerulean
-members:
-  - Nathan
 transition: fade
 ---
 
 # First hundred days *in Cerulean*
-
-2026 年 9–12 月
 
 ---
 layout: stage

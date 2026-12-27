@@ -1,5 +1,5 @@
 /**
- * Questions around the finished experiments on the last slides. Only their
+ * Questions around the finished experiments on the slide before the Q&A. Only their
  * number matters; add or delete lines freely. The first ones end up closest to
  * the centre and largest.
  */

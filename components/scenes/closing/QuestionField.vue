@@ -1,59 +1,99 @@
 <script setup lang="ts">
-import { OPEN_QUESTIONS } from '../../../data/openQuestions'
-import { createRandom } from '../../geometry/random'
-import Fade from '../../stage/Fade.vue'
+import type { PlacedQuestion } from './questionLayout'
+import { onMounted, onUnmounted, useTemplateRef, watch } from 'vue'
 import { CENTER, STAGE } from '../../stage/layout'
+import { QUESTIONS } from './questionLayout'
 
 /**
- * Questions scattered around an empty centre, in stage coordinates. Each one
- * takes the first free place on its way outwards from a random direction, so
- * the field looks grown rather than set; the outer ones are cut by the edge.
+ * All open questions at one moment of the camera move. Every line is drawn once
+ * as a picture and only the pictures move: laying out a hundred lines of text
+ * for each frame is too slow.
  */
-defineProps<{
-  show: boolean
-  dim: boolean
+const props = defineProps<{
+  /** Magnification around the centre; 1 = everything in view */
+  zoom: number
+  /** Milliseconds since the camera started to pull back */
+  elapsed: number
 }>()
 
-/** Kept free for the four pictures, later for 「Q&A」 */
-const CLEARING = { width: 262, height: 92 }
+/** Canvas pixels per stage unit */
+const RESOLUTION = 2.5
+/** The pictures are larger than needed at the end, because the camera starts close */
+const SPRITE_RESOLUTION = RESOLUTION * 1.6
+const FADE = 450
+const PADDING = 4
 
-const random = createRandom(29)
-const between = (min: number, max: number) => min + random.next() * (max - min)
-/** Full-width characters are one em wide, the others a little more than half */
-const textWidth = (text: string, size: number) =>
-  [...text].reduce((sum, c) => sum + (c.charCodeAt(0) > 0x2E80 ? 1 : 0.58), 0) * size
+const canvas = useTemplateRef('canvas')
+let sprites: HTMLCanvasElement[] = []
 
-interface Box { x: number, y: number, width: number, height: number }
-const taken: Box[] = [{ ...CENTER, ...CLEARING }]
-const overlaps = (a: Box, b: Box) =>
-  Math.abs(a.x - b.x) * 2 < a.width + b.width && Math.abs(a.y - b.y) * 2 < a.height + b.height
+function drawSprite({ text, size }: PlacedQuestion, family: string, color: string) {
+  const sprite = document.createElement('canvas')
+  const context = sprite.getContext('2d')!
+  const font = `500 ${size * SPRITE_RESOLUTION}px ${family}`
+  context.font = font
+  sprite.width = Math.ceil(context.measureText(text).width + 2 * PADDING)
+  sprite.height = Math.ceil(size * SPRITE_RESOLUTION * 1.4)
+  // Changing the size resets the context
+  context.font = font
+  context.fillStyle = color
+  context.textAlign = 'center'
+  context.textBaseline = 'middle'
+  context.fillText(text, sprite.width / 2, sprite.height / 2)
+  return sprite
+}
 
-const questions = OPEN_QUESTIONS.map((text, i) => {
-  const size = Math.max(between(15, 23) - i * 0.07, 11)
-  const box = { x: 0, y: 0, width: textWidth(text, size) + between(12, 30), height: size + between(7, 16) }
-  const start = between(0, 2 * Math.PI)
-  for (let t = 0; t < 4000; t++) {
-    const angle = start + t * 0.13
-    const distance = 0.1 + t * 0.0009
-    box.x = CENTER.x + Math.cos(angle) * distance * STAGE.width
-    box.y = CENTER.y + Math.sin(angle) * distance * STAGE.height
-    if (!taken.some(other => overlaps(box, other)))
-      break
-  }
-  taken.push(box)
-  /** 0 = centre, 1 = edge: the order in which the camera reaches them */
-  const reach = Math.max(Math.abs(box.x - CENTER.x) / CENTER.x, Math.abs(box.y - CENTER.y) / CENTER.y)
-  return { text, size, x: box.x, y: box.y, opacity: between(0.5, 1), delay: 500 + reach * 2900 + between(0, 700) }
+function paint() {
+  const context = canvas.value?.getContext('2d')
+  if (!context)
+    return
+  const { width, height } = context.canvas
+  context.clearRect(0, 0, width, height)
+  context.imageSmoothingQuality = 'high'
+  const scale = props.zoom * RESOLUTION / SPRITE_RESOLUTION
+  sprites.forEach((sprite, i) => {
+    const { x, y, opacity, delay } = QUESTIONS[i]
+    const visible = Math.min(Math.max((props.elapsed - delay) / FADE, 0), 1)
+    const w = sprite.width * scale
+    const h = sprite.height * scale
+    const left = (CENTER.x + (x - CENTER.x) * props.zoom) * RESOLUTION - w / 2
+    const top = (CENTER.y + (y - CENTER.y) * props.zoom) * RESOLUTION - h / 2
+    if (!visible || left > width || top > height || left + w < 0 || top + h < 0)
+      return
+    context.globalAlpha = opacity * visible
+    context.drawImage(sprite, left, top, w, h)
+  })
+}
+
+let isMounted = true
+onMounted(async () => {
+  const style = getComputedStyle(canvas.value!)
+  const family = style.fontFamily
+  const color = style.color
+  // The Chinese font comes in slices, which load only for the characters asked for
+  await document.fonts.load(`500 20px ${family}`, QUESTIONS.map(q => q.text).join('')).catch(() => {})
+  if (!isMounted)
+    return
+  sprites = QUESTIONS.map(question => drawSprite(question, family, color))
+  paint()
 })
+onUnmounted(() => {
+  isMounted = false
+  sprites = []
+})
+watch(() => [props.zoom, props.elapsed], paint)
 </script>
 
 <template>
-  <Fade :dim="dim" :dim-to="0.3" :duration="900">
-    <Fade v-for="question in questions" :key="question.text" :show="show" :delay="question.delay">
-      <text
-        class="middle" :x="question.x" :y="question.y" dominant-baseline="central"
-        :font-size="question.size" font-weight="500" :opacity="question.opacity"
-      >{{ question.text }}</text>
-    </Fade>
-  </Fade>
+  <canvas ref="canvas" class="questions" :width="STAGE.width * RESOLUTION" :height="STAGE.height * RESOLUTION" />
 </template>
+
+<style scoped>
+.questions {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--google-ink);
+  font-family: var(--deck-font-sans);
+}
+</style>

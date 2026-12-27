@@ -33,9 +33,15 @@ const questionY = scene.tween({ question: 262, answer: 72 })
 const FILM_SCALE = 0.26
 /** 0 = the four pictures fill the slide, 1 = everything is in view */
 const pullBack = scene.tween({ 'filmstrip': 0, 'many-questions': 1 }, { duration: 4200 })
+/** Clock for the questions, which appear one after another; ends after the last one */
+const FIELD_TIME = 4600
+const elapsed = scene.tween({ 'filmstrip': 0, 'many-questions': FIELD_TIME }, { duration: FIELD_TIME, ease: t => t })
 const zoomAround = (scale: number) => `translate(${CENTER.x} ${CENTER.y}) scale(${scale}) translate(${-CENTER.x} ${-CENTER.y})`
 /** Constant perceived speed */
-const camera = computed(() => zoomAround(FILM_SCALE ** (pullBack.value - 1)))
+const zoom = computed(() => FILM_SCALE ** (pullBack.value - 1))
+
+/** 「Q&A」 takes the place of the four pictures first, then the questions around it leave */
+const questionsGone = scene.beats('q-and-a', [450])
 </script>
 
 <template>
@@ -45,18 +51,23 @@ const camera = computed(() => zoomAround(FILM_SCALE ** (pullBack.value - 1)))
     </Fade>
     <AnswerChart :show="scene.within('answer', 'shuffled')" :shuffled="scene.since('shuffled')" />
 
-    <g class="camera" :transform="camera">
+    <g class="camera" :transform="zoomAround(zoom)">
       <Fade :show="scene.at('filmstrip', 'four-parts', 'many-questions')" :delay="scene.at('four-parts') ? 300 : 0">
         <g :transform="zoomAround(FILM_SCALE)">
           <Filmstrip :done="4" />
         </g>
       </Fade>
-      <QuestionField :show="scene.since('many-questions')" :dim="scene.since('q-and-a')" />
     </g>
 
-    <Fade :show="scene.since('q-and-a')" :delay="400">
+    <Fade :show="scene.since('q-and-a')" :duration="300">
       <text class="t-display middle" :x="CENTER.x" :y="CENTER.y" dominant-baseline="central">Q&amp;A</text>
     </Fade>
+
+    <template #html>
+      <Fade as="div" :show="questionsGone < 1" :duration="600">
+        <QuestionField :zoom="zoom" :elapsed="elapsed" />
+      </Fade>
+    </template>
   </SceneStage>
 </template>
 

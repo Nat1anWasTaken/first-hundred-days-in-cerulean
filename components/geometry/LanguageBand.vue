@@ -19,6 +19,10 @@ const props = withDefaults(defineProps<{
   height: 26,
 })
 
+/** Scaled instead of given a new font size, which would cost a layout per frame while the band shrinks */
+const FONT_SIZE = 16
+const textScale = computed(() => Math.min(props.height * 0.62, 56) / FONT_SIZE)
+
 const segments = computed(() => languageSegments(props.languages, props.width))
 </script>
 
@@ -35,10 +39,9 @@ const segments = computed(() => languageSegments(props.languages, props.width))
       <text
         class="middle"
         :class="{ 'on-color': segment.id !== 'es' }"
-        :x="segment.x + segment.width / 2"
-        :y="height / 2"
+        :transform="`translate(${segment.x + segment.width / 2} ${height / 2}) scale(${textScale})`"
         dominant-baseline="central"
-        :style="{ fontSize: `${Math.min(height * 0.62, 56)}px`, fontWeight: 600 }"
+        :style="{ fontSize: `${FONT_SIZE}px`, fontWeight: 600 }"
       >{{ segment.short }}</text>
     </g>
     <text

@@ -55,13 +55,20 @@ const tableBox = computed(() => ({ x: table.value.x, y: table.value.y, width: ta
 const arrival = useTween(() => props.asSign ? 1 : 0, MOVE)
 const opacity = computed(() => Math.min((1 - arrival.value) / 0.04, 1))
 
+/**
+ * 1 = the 8 × 8 table covers the fine one, which is then not drawn at all: moving
+ * its 128 hidden cells costs frames. Takes longer than the fade that covers it.
+ */
+const covered = useTween(() => props.squareTable ? 1 : 0, MOVE)
+
 const amount = computed(() => props.bandSide === 'above'
   ? { x: band.value.x + band.value.width + 14, y: band.value.y + band.value.height / 2 }
   : { x: band.value.x + band.value.width / 2, y: band.value.y + band.value.height + 20 })
 </script>
 
 <template>
-  <g :opacity="opacity">
+  <!-- geometricPrecision: otherwise every text is laid out again in each frame that scales it -->
+  <g :opacity="opacity" text-rendering="geometricPrecision">
     <Fade :show="showTransformer">
       <!-- Its own band is replaced by the one below, which can change size -->
       <ModelFigure
@@ -78,7 +85,7 @@ const amount = computed(() => props.bandSide === 'above'
       </Fade>
     </Fade>
     <g>
-      <EmbeddingTable v-bind="tableBox" :color="tableColor" :seed="tableSeed" />
+      <EmbeddingTable v-if="covered < 1" v-bind="tableBox" :color="tableColor" :seed="tableSeed" />
       <Fade :show="squareTable">
         <EmbeddingTable v-bind="tableBox" :rows="8" :columns="8" :color="tableColor" :seed="tableSeed" />
       </Fade>

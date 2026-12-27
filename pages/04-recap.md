@@ -19,10 +19,10 @@ title: Recap｜十一月和十二月
 transition: fade
 ---
 
-<RecapScene from="whole-semester" to="lab7" />
+<RecapScene from="whole-semester" to="whole-semester" />
 
 <!--
 那到了十一月、十二月，我們又陸續接觸了 Scaling Laws、Data Curation，還有 Mixture of Experts。
 
-[click] 接下來我想多花一點時間，跟兩位老師分享一下我在十一月做 Data Curation 的時候，自己想到的一個研究題目。
+接下來我想多花一點時間，跟兩位老師分享一下我在十一月做 Data Curation 的時候，自己想到的一個研究題目。
 -->

@@ -11,7 +11,7 @@ import EarlierPictures from './EarlierPictures.vue'
 import { axisExtent, stopPositions, timelineMonths } from './timelineLayout'
 import TimelineStop from './TimelineStop.vue'
 
-/** From the midterm result back to the whole semester, then Lab 7 alone */
+/** From the midterm result back to the whole semester */
 const props = defineProps<SceneRange>()
 
 const scene = useScene([
@@ -21,7 +21,6 @@ const scene = useScene([
   'october',
   'first-half',
   'whole-semester',
-  'lab7',
 ], props)
 
 // — Camera: rest on the result for a moment, then pull back
@@ -42,7 +41,6 @@ const lights = scene.keyframes<{ lit: StopId[], passed?: StopId[] }>({
   'october': { lit: OCTOBER, passed: ['start', ...SEPTEMBER] },
   'first-half': { lit: FIRST_HALF },
   'whole-semester': { lit: ALL },
-  'lab7': { lit: ['lab7'], passed: ALL },
 })
 
 function brightness(id: StopId) {

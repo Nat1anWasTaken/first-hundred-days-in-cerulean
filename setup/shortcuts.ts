@@ -6,7 +6,7 @@ import { defineShortcutsSetup } from '@slidev/types'
 const BACKUP_SLIDE = 'vectors'
 
 /**
- * The talk ends on the star field, and one press too many must not leave it.
+ * The talk ends on the Q&A slide, and one press too many must not leave it.
  * A slide with `lastOfTalk: true` ignores "next" after its last click; the
  * backup slide behind it opens with the `v` key. "Previous" returns.
  */

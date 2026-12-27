@@ -22,7 +22,7 @@ pnpm export --with-clicks   # PDF, one page per click
 | `components/charts/` | `ScoreChart`, `TranslationChart` (its English-score version), standard placement and scales |
 | `components/stage/` | Slide canvas, fades, small print |
 | `composables/` | `useScene` (steps), `useTween` (moving values), `motion.ts` (durations) |
-| `data/` | Results, experiment setup, prompts, label lists and star names |
+| `data/` | Results, experiment setup, prompts, label lists and the open questions of the ending |
 | `setup/shortcuts.ts` | Keys: `v` opens the Q&A backup, and the last slide ignores "next" |
 | `styles/stage.css` | Colours by meaning, type sizes |
 | `theme/` | The Google-inspired theme (layouts, fonts) |
@@ -66,7 +66,7 @@ One scene can span several slides. A slide entered from its neighbour starts in 
 - UnoCSS attribute mode is off (`uno.config.ts`), because it reads SVG attributes such as `font-size="50"` as utility classes. Class names work as usual.
 - Never set `clicks:` in a slide's frontmatter; scenes register their own.
 - Positions marked 示意 are drawings, not measurements.
-- The talk stops on slide 87, the star field: `lastOfTalk: true` in its frontmatter makes `setup/shortcuts.ts` ignore "next" there. The `v` key (or `/vectors`) opens the Q&A backup behind it.
+- The talk stops on slide 83, Q&A: `lastOfTalk: true` in its frontmatter makes `setup/shortcuts.ts` ignore "next" there. The `v` key (or `/vectors`) opens the Q&A backup behind it.
 - Presenter notes are part of the web build. Use `pnpm build --without-notes` to publish without them.
 
 ## CI

@@ -6,11 +6,9 @@ import ModelFigure from '../../geometry/ModelFigure.vue'
 import Fade from '../../stage/Fade.vue'
 import { MARGIN } from '../../stage/layout'
 import SceneStage from '../../stage/SceneStage.vue'
-import StarField from './StarField.vue'
 
 /** Q&A backup: the Transformer is fixed, where its Chinese rows come from is open */
 const STEPS = [
-  'panorama', // prelude: end of ClosingSkyScene
   'tried',
   'open',
 ] as const
@@ -50,12 +48,6 @@ const isShown = (source: typeof SOURCES[number]) => !source.open || scene.since(
       </text>
       <path :d="connection(source)" fill="none" :stroke="source.open ? 'var(--google-gray)' : 'var(--lang-zh)'" stroke-width="2.2" :stroke-dasharray="source.open ? '6 6' : undefined" />
     </Fade>
-
-    <template #html>
-      <Fade as="div" :show="!scene.since('tried')" :duration="900">
-        <StarField :progress="3" />
-      </Fade>
-    </template>
   </SceneStage>
 </template>
 

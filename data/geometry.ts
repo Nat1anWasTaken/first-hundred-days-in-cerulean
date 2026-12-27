@@ -119,14 +119,6 @@ export const trainedScaleRatio = 5.6
 /** English text BPB when unseen vectors are scaled at both ends */
 export const scaleBothEnds = { before: 1.12, after: 1.71 }
 
-/** Continuations identified as another language (%), before and after centering */
-export const continuation = {
-  frozen: { before: 100, after: 56.0 },
-  frozenSeed43: { before: 100, after: 65.2 },
-  qwen: { before: 99.8, after: 76.4 },
-  englishOnly: { before: 100, after: 1.6 },
-}
-
 /** Number of FLORES+ sentence pairs behind every English score */
 export const FLORES_PAIRS = 1012
 export const FLORES_LABEL = `FLORES+ · ${FLORES_PAIRS.toLocaleString('en')} 組`

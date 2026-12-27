@@ -15,6 +15,8 @@
   --google-green: #34a853;
   --google-green-dark: #1e8e3e;
   --google-gray: #9aa0a6;
+  /* Cerulean's own reading blue, as in Flock's --theme-accent */
+  --cerulean: #145a9a;
   --google-ink: #202124;
   --google-muted: #5f6368;
   --google-surface: #f8f9fa;
@@ -272,7 +274,7 @@ body,
   right: -7rem;
   width: 23rem;
   height: 23rem;
-  border: 4.5rem solid rgba(66, 133, 244, 0.1);
+  border: 4.5rem solid color-mix(in srgb, var(--cerulean) 11%, transparent);
   border-radius: 50%;
 }
 
@@ -283,9 +285,25 @@ body,
 .slidev-layout.cover h1 {
   max-width: 850px;
   margin-top: 0.55rem;
-  font-size: 68px;
-  font-weight: 600;
-  line-height: 1.08;
+  font-size: 78px;
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+
+/* Second line of the cover title: smaller and lighter, in the colour it names */
+.slidev-layout.cover h1 em {
+  display: block;
+  margin-top: 0.2em;
+  color: var(--cerulean);
+  font-size: 48px;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.slidev-layout.cover.has-background h1 em {
+  color: inherit;
 }
 
 .slidev-layout.cover h1 + p {

@@ -70,6 +70,8 @@ export const LAB_5: LabInfo = {
 /** What was limited in each lab. 「每次」 is only shown beside the other lab. */
 export const LAB_4_LIMIT = { hardware: '2 × H200 · ', each: '每次 ', time: '30 分鐘' }
 export const LAB_5_LIMIT = '上限 6B tokens'
+/** Meta's model card: "Up to 9T tokens" */
+export const LLAMA_TOKENS = '大約 9T tokens'
 
 export const MIDTERM = {
   title: 'modded-nanogpt · Track 3',

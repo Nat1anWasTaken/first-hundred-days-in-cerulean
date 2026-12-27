@@ -2,10 +2,10 @@
 import type { SceneRange } from '../../../composables/useScene'
 import { computed } from 'vue'
 import { useScene } from '../../../composables/useScene'
-import { LAB_4, LAB_4_LIMIT, LAB_5, LAB_5_LIMIT } from '../../../data/labs'
+import { LAB_4, LAB_4_LIMIT, LAB_5, LAB_5_LIMIT, LLAMA_TOKENS } from '../../../data/labs'
 import Fade from '../../stage/Fade.vue'
 import SceneStage from '../../stage/SceneStage.vue'
-import { COLUMN_X, HEADER_Y, secondScoreY } from '../shared/octoberLayout'
+import { COLUMN_X, HEADER_Y, SCORES, secondScoreY } from '../shared/octoberLayout'
 import PerplexityTable from '../shared/PerplexityTable.vue'
 import TechniqueGrid from './TechniqueGrid.vue'
 
@@ -28,8 +28,8 @@ const scene = useScene([
 const OVERVIEW = { leftX: 64, rightX: 520, labelY: 226, modelY: 270, limitY: 310 }
 const HEADER = { x: 64, y: HEADER_Y }
 const HEADER_LIMIT = { x: COLUMN_X[2], y: HEADER_Y }
-/** Beside 「我們的送評版本」 */
-const ROW_LIMIT = { x: 240, y: secondScoreY }
+/** Training tokens beside the model names, one above the other */
+const ROW_LIMIT = { x: 290, y: secondScoreY }
 
 /** 「上限 6B tokens」 lights up alone before the Llama lists open */
 const LLAMA_DELAY = { header: 200, limit: 600, lists: 1500 }
@@ -108,6 +108,9 @@ const llamaDelay = computed(() => scene.at('llama-techniques') ? LLAMA_DELAY : {
       :show="scene.at('llama-result')"
       :delay="400"
     />
+    <Fade :show="scene.at('llama-result')" :delay="400">
+      <text class="t-body muted" :x="ROW_LIMIT.x" :y="SCORES.firstRowY">{{ LLAMA_TOKENS }}</text>
+    </Fade>
   </SceneStage>
 </template>
 

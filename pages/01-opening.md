@@ -27,18 +27,16 @@ title: Agenda
 transition: fade
 ---
 
-<OpeningScene from="axis" to="november" />
+<OpeningScene from="september" to="labs" />
 
 <!--
-今天這份 Semester Report，我想跟兩位老師分享一下，我在這個 Study Group 裡面，這幾個月的成長。
+今天這份 Semester Report，我想跟兩位老師分享一下，我在這個 Study Group 裡面，這幾個月的成長。我先很快把這學期做過的事情帶過一次。
 
-我自己覺得這學期滿有感的一個變化是，到了十一月，我已經開始會有一些自己想研究的問題，而且想到的當下，大概就知道可以怎麼設計實驗去試試看了。
+九月的時候，我們在認識語言模型。22 號是我第一次參加讀書會，隔天我寫出了 GPT-2 的推論，那個禮拜又拿它去跑 MMLU 評測。月底開始研究 GPT-2 的注意力，也寫出了第一版訓練程式。
 
-那我想按照時間的順序，跟兩位老師分享一下這幾個月的經歷。
+[click] 到了十月，我們開始自己訓練模型。先是 GPT-2，接著換成十億參數的 Llama，中間交出了第一份研究報告，月底是期中的競賽。
 
-[click] 九月，我從頭實作了 GPT-2 的推論，也第一次有機會把一篇論文裡的研究方法，拿到另一個模型上做做看。
+[click] 十一月，我們開始碰更大的題目，像 Scaling Laws 跟 Data Curation，也自己寫了一套訓練框架。十二月是 Mixture of Experts，現在我在找接下來獨立研究的題目。
 
-[click] 十月，我們開始自己訓練語言模型。剛拿到題目的時候，我完全不知道還有哪裡可以改。這一段我想跟兩位老師分享，我們後來在 GPT-2 跟 Llama 上做了哪些嘗試。
-
-[click] 十一月，我會多花一點時間，講一個我自己想到的研究題目，叫做 Seen Through Geometry，還有我們後來為了回答這個問題做的一系列實驗。
+[click] 這裡面我印象最深的，是九月底到十月的這三個，What Does GPT-2 Look At、GPT-2 Small，還有 Llama 3.2 1B。
 -->

@@ -42,3 +42,13 @@ const regions = computed(() => props.months.map((month, i) => ({
     </g>
   </g>
 </template>
+
+<style scoped>
+/* Leaders of the scene may pass behind the name of a month */
+text {
+  paint-order: stroke;
+  stroke: white;
+  stroke-width: 6px;
+  stroke-linejoin: round;
+}
+</style>

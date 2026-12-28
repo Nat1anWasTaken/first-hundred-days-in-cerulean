@@ -4,71 +4,64 @@ import type { SceneRange } from '../../../composables/useScene'
 import { computed } from 'vue'
 import { DURATION } from '../../../composables/motion'
 import { useScene } from '../../../composables/useScene'
+import { JOURNEY } from '../../../data/journey'
 import { resolveAssetUrl } from '../../../theme/layoutHelper'
 import Fade from '../../stage/Fade.vue'
 import SceneStage from '../../stage/SceneStage.vue'
 import TimeAxis from '../shared/TimeAxis.vue'
-import { AXIS, axisX } from '../shared/timeAxis'
+import { AXIS } from '../shared/timeAxis'
 
-/** Avatar and name; the avatar then becomes the start of the time line. */
-const STEPS = ['who', 'axis', 'september', 'october', 'november'] as const
+/**
+ * Avatar and name; the avatar then becomes the start of the time line. The
+ * semester fills up, and in the end only the names of the three labs stay lit.
+ */
+const STEPS = ['who', 'september', 'october', 'november', 'labs'] as const
 
 const props = defineProps<SceneRange>()
 const scene = useScene(STEPS, props)
 
 const PORTRAIT = { x: 364, y: AXIS.y, radius: 100 }
 const NAME = { x: 508, y: AXIS.y + 22 }
-/** Text baselines above the line */
-const TOPIC_Y = AXIS.y - 44
-const LEAD_Y = AXIS.y - 88
 
-const TOPICS = {
-  september: 'GPT-2 實作與論文重現',
-  october: '第一次從頭訓練語言模型',
-  november: '第一次自己主導研究',
-} as const
-const NOVEMBER_TITLE = 'Seen Through Geometry'
+/** Step in which each month appears; December comes with November */
+const MONTH_STEPS = ['september', 'october', 'november', 'november'] as const
 
-/** Where October and November begin on the line; November gets more room in the end */
-const EVEN = [1 / 3, 2 / 3]
-const NOVEMBER_WIDE = [0.26, 0.57]
-const RESIZE = { duration: 1000 }
+const FIRST_X = 72
+const SPACING = 47
+/** Length of the leaders. Outermost first, so a leader never runs through an earlier title. */
+const ABOVE = [186, 130, 74]
+const BELOW = [196, 140, 84]
+/** Between two entries of the same month */
+const STAGGER = 140
 
-const borderFrames = { who: EVEN, november: NOVEMBER_WIDE }
-const targetBorders = scene.keyframes(borderFrames)
-const borders = scene.tween(borderFrames, RESIZE)
+const entries = JOURNEY.flatMap((month, m) => month.events.map((event, order) => ({ ...event, step: MONTH_STEPS[m], order: order + (m === 3 ? JOURNEY[2].events.length : 0) })))
+  .map((entry, i) => {
+    const isAbove = i % 2 === 0
+    const tier = Math.floor(i / 2) % 3
+    // Both texts stand right of the leader, at its outer end
+    const titleY = isAbove ? AXIS.y - ABOVE[tier] + 30 : AXIS.y + BELOW[tier]
+    return { ...entry, x: FIRST_X + i * SPACING, titleY, end: isAbove ? AXIS.y - ABOVE[tier] : titleY + 4, delay: 350 + entry.order * STAGGER }
+  })
 
-/** Months appear as the line reaches them */
-const drawnMonths = scene.beats('axis', [250, 500, 650])
-
-const months = computed<MonthRegion[]>(() => {
-  const [october, november] = targetBorders.value
-  return [
-    { label: '九月', from: 0, to: october, show: drawnMonths.value >= 1 },
-    { label: '十月', from: october, to: november, show: drawnMonths.value >= 2 },
-    { label: '十一月', from: november, to: 1, show: drawnMonths.value >= 3 },
-  ]
+/** Months end halfway between two entries */
+const borders = JOURNEY.map((_, m) => {
+  const before = JOURNEY.slice(0, m).reduce((sum, month) => sum + month.events.length, 0)
+  return m === 0 ? 0 : (FIRST_X + (before - 0.5) * SPACING - AXIS.x) / AXIS.width
 })
+const months = computed<MonthRegion[]>(() => JOURNEY.map(({ label }, m) => ({
+  label,
+  from: borders[m],
+  to: borders[m + 1] ?? 1,
+  show: scene.since(MONTH_STEPS[m]),
+})))
+/** The line reaches as far as the months told */
+const extent = scene.keyframes({ who: 0, september: borders[1], october: borders[2], november: 1 })
 
-const centers = computed(() => {
-  const [october, november] = borders.value
-  return {
-    september: axisX(october / 2),
-    october: axisX((october + november) / 2),
-    november: axisX((november + 1) / 2),
-  }
-})
-
-/** The part of the line being talked about */
-const current = scene.tween({
-  who: [0, EVEN[0]],
-  october: EVEN,
-  november: [NOVEMBER_WIDE[1], 1],
-}, RESIZE)
+const isDimmed = (entry: { lab?: boolean }) => scene.since('labs') && !entry.lab
 
 const portrait = scene.tween({
   who: PORTRAIT,
-  axis: { x: AXIS.x, y: AXIS.y, radius: 0 },
+  september: { x: AXIS.x, y: AXIS.y, radius: 0 },
 }, { duration: DURATION.move })
 const portraitStyle = computed(() => {
   const { x, y, radius } = portrait.value
@@ -87,24 +80,21 @@ const portraitStyle = computed(() => {
       <text class="t-display" :x="NAME.x" :y="NAME.y">Nathan</text>
     </Fade>
 
-    <TimeAxis :months="months" :show="scene.since('axis')" :extent="scene.since('axis') ? 1 : 0" />
-
-    <Fade :show="scene.since('september')">
-      <line
-        :x1="axisX(current[0])" :x2="axisX(current[1])" :y1="AXIS.y" :y2="AXIS.y"
-        stroke="var(--google-ink)" stroke-width="5" stroke-linecap="round"
-      />
+    <!-- Leaders lie below everything: a text they pass covers them with its outline -->
+    <Fade v-for="entry in entries" :key="entry.date" :show="scene.since(entry.step)" :delay="scene.at(entry.step) ? entry.delay : 0">
+      <Fade :dim="isDimmed(entry)" :dim-to="0.25">
+        <line :x1="entry.x" :x2="entry.x" :y1="AXIS.y" :y2="entry.end" stroke="var(--google-gray)" />
+      </Fade>
     </Fade>
 
-    <Fade :show="scene.since('september')" :dim="scene.since('october')" :dim-to="0.35" :dy="8">
-      <text class="t-body middle" :x="centers.september" :y="TOPIC_Y">{{ TOPICS.september }}</text>
-    </Fade>
-    <Fade :show="scene.since('october')" :dim="scene.since('november')" :dim-to="0.35" :dy="8" :delay="300">
-      <text class="t-body middle" :x="centers.october" :y="TOPIC_Y">{{ TOPICS.october }}</text>
-    </Fade>
-    <Fade :show="scene.since('november')" :dy="8" :delay="500">
-      <text class="t-body middle" :x="centers.november" :y="LEAD_Y">{{ TOPICS.november }}</text>
-      <text class="t-title middle" :x="centers.november" :y="TOPIC_Y">{{ NOVEMBER_TITLE }}</text>
+    <TimeAxis :months="months" :show="scene.since('september')" :extent="extent" />
+
+    <Fade v-for="entry in entries" :key="entry.date" :show="scene.since(entry.step)" :delay="scene.at(entry.step) ? entry.delay : 0">
+      <Fade :dim="isDimmed(entry)" :dim-to="0.25">
+        <circle :cx="entry.x" :cy="AXIS.y" r="5" fill="var(--google-ink)" />
+        <text class="t-note muted" :x="entry.x + 8" :y="entry.titleY - 20">{{ entry.date }}</text>
+        <text class="t-label title" :class="{ lab: scene.since('labs') && entry.lab }" :x="entry.x + 8" :y="entry.titleY">{{ entry.title }}</text>
+      </Fade>
     </Fade>
 
     <template #html>
@@ -121,5 +111,21 @@ const portraitStyle = computed(() => {
   border: 0;
   border-radius: 50%;
   object-fit: cover;
+}
+
+.stage-root svg .lab {
+  fill: var(--google-blue-dark);
+  font-weight: 700;
+}
+
+.stage-root svg text:not(.t-display) {
+  paint-order: stroke;
+  stroke: white;
+  stroke-width: 6px;
+  stroke-linejoin: round;
+}
+
+.title {
+  transition: fill var(--motion-fade) ease;
 }
 </style>

@@ -265,7 +265,7 @@ $$\cos(\mathbf{e}_{\text{book}}, \mathbf{e}_{\text{書}}) = \frac{\mathbf{e}_{\t
 
 <CosineLookupDiagram />
 
-<p class="lookup-note"><strong>BLI P@1</strong>：以 cosine 為基礎排序中文候選，第 1 名是詞典翻譯的比例</p>
+<p class="lookup-note"><strong>BLI P@1</strong>：用 CSLS 校正 cosine 相似度後，第 1 名是詞典翻譯的比例</p>
 
 </div>
 

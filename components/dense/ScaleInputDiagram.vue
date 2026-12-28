@@ -69,7 +69,7 @@ const thetaLabel = point((BOOK_ANGLE + SHU_ANGLE) / 2, THETA_RADIUS + 16)
     </Fade>
     <Fade :show="step === 1">
       <text class="caption" x="0" y="314">假設只把 book 沿原方向拉長</text>
-      <text class="note" x="0" y="342">夾角 θ 沒變 → cosine 查詞的結果不變</text>
+      <text class="note" x="0" y="342">夾角 θ 沒變 → cosine 和查詞排名不變</text>
     </Fade>
     <Fade :show="step >= 2">
       <text class="caption" x="0" y="314">不重練：推論時把「書」沿原方向放大</text>

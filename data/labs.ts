@@ -1,77 +1,69 @@
-/** October: what each lab tried, how it scored, and the midterm project */
+import { day } from './days'
 
-export interface TechniqueColumn {
-  name: string
-  techniques: string[]
-}
+/** October: how the scores of two labs moved from day to day, and the midterm project */
 
-export interface Highlight {
-  technique: string
-  note: string
-}
-
-export interface ScoreRow {
-  name: string
+/** A score on the study group's leaderboard. Dates are those of the announcements or submissions. */
+export interface StoryScore {
+  at: number
   /** Kept as text so that every digit is projected as written */
   value: string
-  ours?: boolean
+  /** Who made it, as named on the leaderboard; only set when it was not us */
+  by?: string
+  /** Side of the point its number stands on */
+  side?: 'left' | 'right'
 }
 
-interface LabInfo {
-  label: string
+export interface StoryMoment {
+  date: string
+  text: string
+  scores: StoryScore[]
+}
+
+export interface LabStoryData {
   model: string
-  columns: TechniqueColumn[]
-  /** The two techniques the talk stops at */
-  highlights: Highlight[]
-  benchmark: string
-  scores: ScoreRow[]
-  footnote?: string
+  limit: string
+  /** First and last day on the axis, and the days written below it */
+  days: [number, number]
+  ticks: { at: number, label: string }[]
+  /** Perplexity at the bottom and at the top */
+  scale: [number, number]
+  reference: { name: string, value: string }
+  /** Two clicks each, text and then scores; the first one opens the lab */
+  moments: StoryMoment[]
 }
 
-export const LAB_4: LabInfo = {
-  label: 'Lab 4',
+const ticks = (month: number, dates: number[]) => dates.map(date => ({ at: day(month, date), label: `${month}/${date}` }))
+
+export const GPT2_STORY: LabStoryData = {
   model: 'GPT-2 Small',
-  columns: [
-    { name: '參數更新', techniques: ['AdamW', 'Muon', 'QKV 分開更新', 'Polar Express'] },
-    { name: '執行效率', techniques: ['torch.compile', 'FlashAttention-2', '詞表大小補齊', 'Cut Cross-Entropy'] },
-    { name: '訓練設定', techniques: ['Batch Size', 'LR Warmup', 'WSD / Cosine', '後段權重平均'] },
+  limit: '2 × H200 · 每次 30 分鐘',
+  days: [day(9, 30), day(10, 4)],
+  ticks: [...ticks(9, [30]), ...ticks(10, [1, 2, 3])],
+  scale: [26, 32.6],
+  reference: { name: 'OpenAI GPT-2 Small', value: '31.75' },
+  moments: [
+    { date: '9/30', text: '凌晨題目上線，當晚寫出第一版訓練程式', scores: [] },
+    { date: '10/1', text: '一天開了 43 個實驗版本', scores: [{ at: day(10, 1, 15), value: '29.12' }] },
+    { date: '10/2', text: 'Muon 加上 FlashAttention-2', scores: [{ at: day(10, 2, 14), value: '28.04', side: 'left' }, { at: day(10, 2, 18), value: '27.04' }] },
   ],
-  highlights: [
-    { technique: 'Muon', note: '讓模型從每一批資料學得更好' },
-    { technique: 'FlashAttention-2', note: '讓模型在半小時內多讀幾批' },
-  ],
-  benchmark: 'C4 Test · Perplexity（PPL，越低越好）',
-  scores: [
-    { name: 'OpenAI GPT-2 Small', value: '31.75' },
-    { name: '我們的送評版本', value: '27.04', ours: true },
-  ],
-  footnote: '兩個模型的訓練資料不同',
 }
 
-export const LAB_5: LabInfo = {
-  label: 'Lab 5',
+export const LLAMA_STORY: LabStoryData = {
   model: 'Llama 3.2 1B',
-  columns: [
-    { name: '參數更新', techniques: ['Muon', 'SOAP', 'NorMuon', 'Cautious Weight Decay'] },
-    { name: '資料與上下文', techniques: ['Document Packing', 'Document Masking', 'Position ID Reset', '長文件截斷'] },
-    { name: '訓練設定與目標', techniques: ['EMA', 'Distillation', 'Z-loss', '零初始化'] },
-  ],
-  highlights: [
-    { technique: 'Document Masking', note: '決定每篇文章能看到哪些前文' },
-    { technique: 'Distillation', note: '讓相同的文字提供更多學習訊號' },
-  ],
-  benchmark: 'Lab 5 · Perplexity（PPL，越低越好）',
-  scores: [
-    { name: 'Meta Llama 3.2 1B', value: '9.78' },
-    { name: '我們的送評版本', value: '12.44', ours: true },
+  limit: '上限 6B tokens',
+  days: [day(10, 7), day(10, 22, 12)],
+  ticks: ticks(10, [7, 10, 14, 17, 20]),
+  scale: [8.8, 18.2],
+  // Meta's model card: "Up to 9T tokens"
+  reference: { name: 'Meta Llama 3.2 1B（大約 9T tokens）', value: '9.78' },
+  moments: [
+    { date: '10/7', text: '第一版訓練程式，隔天送評直接失敗', scores: [] },
+    { date: '10/10', text: '第一次領先', scores: [{ at: day(10, 10, 16), value: '17.08' }] },
+    { date: '10/14–15', text: '被 Yoru 超過，隔天追回來', scores: [{ at: day(10, 14, 12), value: '16.48', by: 'Yoru' }, { at: day(10, 15, 14), value: '14.32', side: 'left' }] },
+    { date: '10/17', text: '海鷗讀滿 6B tokens，我們掉到第三', scores: [{ at: day(10, 17), value: '12.74', by: '海鷗', side: 'left' }] },
+    { date: '10/20', text: '截止日，第二名', scores: [{ at: day(10, 19, 19), value: '11.52', by: 'Yoru & 海鷗', side: 'left' }, { at: day(10, 20, 23), value: '12.44' }] },
   ],
 }
-
-/** What was limited in each lab. 「每次」 is only shown beside the other lab. */
-export const LAB_4_LIMIT = { hardware: '2 × H200 · ', each: '每次 ', time: '30 分鐘' }
-export const LAB_5_LIMIT = '上限 6B tokens'
-/** Meta's model card: "Up to 9T tokens" */
-export const LLAMA_TOKENS = '大約 9T tokens'
 
 export const MIDTERM = {
   title: 'modded-nanogpt · Track 3',

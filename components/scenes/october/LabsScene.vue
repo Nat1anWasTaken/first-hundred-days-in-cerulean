@@ -1,125 +1,65 @@
 <script setup lang="ts">
 import type { SceneRange } from '../../../composables/useScene'
-import { computed } from 'vue'
 import { useScene } from '../../../composables/useScene'
-import { LAB_4, LAB_4_LIMIT, LAB_5, LAB_5_LIMIT, LLAMA_TOKENS } from '../../../data/labs'
+import { GPT2_STORY, LLAMA_STORY } from '../../../data/labs'
 import Fade from '../../stage/Fade.vue'
 import SceneStage from '../../stage/SceneStage.vue'
-import { COLUMN_X, HEADER_Y, SCORES, secondScoreY } from '../shared/octoberLayout'
-import PerplexityTable from '../shared/PerplexityTable.vue'
-import TechniqueGrid from './TechniqueGrid.vue'
+import LabStrip from '../labs/LabStrip.vue'
+import LabStory from '../shared/LabStory.vue'
 
-/** The two October labs: what was limited, what was tried, how it scored */
+/** Two labs told day by day: first what happened, then the scores. Each one opens from its cell of the map and shrinks back into it. */
 const props = defineProps<SceneRange>()
 
 const scene = useScene([
-  'blank', // prelude
-  'two-labs',
-  'focus-gpt2',
-  'gpt2-techniques',
-  'gpt2-highlights',
-  'gpt2-result',
-  'llama-techniques',
-  'llama-highlights',
+  'map-one-done', // prelude: last picture of SeptemberScene
+  'gpt2-open',
+  'gpt2-baseline', // OpenAI's score
+  'gpt2-experiments',
+  'gpt2-experiments-score',
+  'gpt2-flash-attention',
+  'gpt2-flash-attention-score',
+  'map-two-done',
+  'llama-open',
+  'llama-ahead',
+  'llama-ahead-score',
+  'llama-regained',
+  'llama-regained-score',
+  'llama-third',
+  'llama-third-score',
   'llama-result',
+  'llama-result-score',
+  'map-three-done', // MidtermScene opens the last cell from here
 ], props)
 
-/** Lab number, model and limit while both labs stand side by side */
-const OVERVIEW = { leftX: 64, rightX: 520, labelY: 226, modelY: 270, limitY: 310 }
-const HEADER = { x: 64, y: HEADER_Y }
-const HEADER_LIMIT = { x: COLUMN_X[2], y: HEADER_Y }
-/** Training tokens beside the model names, one above the other */
-const ROW_LIMIT = { x: 290, y: secondScoreY }
-
-/** 「上限 6B tokens」 lights up alone before the Llama lists open */
-const LLAMA_DELAY = { header: 200, limit: 600, lists: 1500 }
-
-const isOverview = computed(() => scene.within('two-labs', 'focus-gpt2'))
-const isGpt2 = computed(() => scene.within('two-labs', 'gpt2-result'))
-const isLlama = computed(() => scene.since('llama-techniques'))
-
-const gpt2Model = scene.tween({
-  'blank': { x: OVERVIEW.leftX, y: OVERVIEW.modelY },
-  'gpt2-techniques': HEADER,
+const focus = scene.keyframes<number | null>({
+  'map-one-done': null,
+  'gpt2-open': 2,
+  'map-two-done': null,
+  'llama-open': 3,
+  'map-three-done': null,
 })
-const gpt2Limit = scene.tween({
-  'blank': { x: OVERVIEW.leftX, y: OVERVIEW.limitY, eachSize: 19 },
-  'gpt2-techniques': { ...HEADER_LIMIT, eachSize: 0 },
-})
+const done = scene.keyframes({ 'map-one-done': 1, 'map-two-done': 2, 'map-three-done': 3 })
+const current = scene.keyframes({ 'map-one-done': 2, 'map-two-done': 3, 'map-three-done': 4 })
 
-// Llama changes place while it is hidden, one step before it returns as the header
-const llamaModel = scene.keyframes({
-  'blank': { x: OVERVIEW.rightX, y: OVERVIEW.modelY },
-  'gpt2-result': HEADER,
-})
-const llamaLimit = scene.tween({
-  'blank': { x: OVERVIEW.rightX, y: OVERVIEW.limitY },
-  'gpt2-result': HEADER_LIMIT,
-  'llama-result': ROW_LIMIT,
-})
-const llamaDelay = computed(() => scene.at('llama-techniques') ? LLAMA_DELAY : { header: 200, limit: 200, lists: 0 })
+const gpt2Told = scene.keyframes({ 'map-one-done': 1, 'gpt2-experiments': 2, 'gpt2-flash-attention': 3 })
+const llamaTold = scene.keyframes({ 'map-one-done': 1, 'llama-ahead': 2, 'llama-regained': 3, 'llama-third': 4, 'llama-result': 5 })
+const gpt2Scored = scene.keyframes({ 'map-one-done': 1, 'gpt2-experiments-score': 2, 'gpt2-flash-attention-score': 3 })
+const llamaScored = scene.keyframes({ 'map-one-done': 1, 'llama-ahead-score': 2, 'llama-regained-score': 3, 'llama-third-score': 4, 'llama-result-score': 5 })
 </script>
 
 <template>
   <SceneStage>
-    <!-- Lab 4 · GPT-2 -->
-    <Fade :show="isOverview">
-      <text class="t-label muted" :x="OVERVIEW.leftX" :y="OVERVIEW.labelY">{{ LAB_4.label }}</text>
-    </Fade>
-    <Fade :show="isGpt2">
-      <text class="t-title" :x="gpt2Model.x" :y="gpt2Model.y">{{ LAB_4.model }}</text>
-      <text class="t-body" :x="gpt2Limit.x" :y="gpt2Limit.y" xml:space="preserve">{{ LAB_4_LIMIT.hardware }}<tspan :style="{ fontSize: `${gpt2Limit.eachSize}px` }">{{ LAB_4_LIMIT.each }}</tspan>{{ LAB_4_LIMIT.time }}</text>
-    </Fade>
-    <TechniqueGrid
-      :columns="LAB_4.columns"
-      :highlights="LAB_4.highlights"
-      :show="scene.within('gpt2-techniques', 'gpt2-highlights')"
-      :focus="scene.since('gpt2-highlights')"
-      :delay="500"
-    />
-    <PerplexityTable
-      :caption="LAB_4.benchmark"
-      :scores="LAB_4.scores"
-      :footnote="LAB_4.footnote"
-      :show="scene.at('gpt2-result')"
-      :delay="400"
-    />
-
-    <!-- Lab 5 · Llama -->
-    <Fade :show="isOverview" :dim="scene.at('focus-gpt2')" :delay="scene.at('two-labs') ? 200 : 0">
-      <text class="t-label muted" :x="OVERVIEW.rightX" :y="OVERVIEW.labelY">{{ LAB_5.label }}</text>
-    </Fade>
-    <Fade :show="isOverview || isLlama" :dim="scene.at('focus-gpt2')" :delay="llamaDelay.header">
-      <text class="t-title" :x="llamaModel.x" :y="llamaModel.y">{{ LAB_5.model }}</text>
-    </Fade>
-    <Fade :show="isOverview || isLlama" :dim="scene.at('focus-gpt2')" :delay="llamaDelay.limit">
-      <text class="t-body limit" :class="{ accent: scene.at('llama-techniques'), muted: scene.at('llama-result') }" :x="llamaLimit.x" :y="llamaLimit.y">{{ LAB_5_LIMIT }}</text>
-    </Fade>
-    <TechniqueGrid
-      :columns="LAB_5.columns"
-      :highlights="LAB_5.highlights"
-      :show="scene.within('llama-techniques', 'llama-highlights')"
-      :focus="scene.since('llama-highlights')"
-      :delay="LLAMA_DELAY.lists"
-    />
-    <PerplexityTable
-      :caption="LAB_5.benchmark"
-      :scores="LAB_5.scores"
-      :show="scene.at('llama-result')"
-      :delay="400"
-    />
-    <Fade :show="scene.at('llama-result')" :delay="400">
-      <text class="t-body muted" :x="ROW_LIMIT.x" :y="SCORES.firstRowY">{{ LLAMA_TOKENS }}</text>
-    </Fade>
+    <LabStrip :focus="focus" :done="done" :current="current">
+      <template #cell-2>
+        <Fade :show="scene.since('gpt2-open')">
+          <LabStory :story="GPT2_STORY" :told="gpt2Told" :scored="gpt2Scored" :show-reference="scene.since('gpt2-baseline')" />
+        </Fade>
+      </template>
+      <template #cell-3>
+        <Fade :show="scene.since('llama-open')">
+          <LabStory :story="LLAMA_STORY" :told="llamaTold" :scored="llamaScored" />
+        </Fade>
+      </template>
+    </LabStrip>
   </SceneStage>
 </template>
-
-<style scoped>
-.limit {
-  transition: fill 300ms ease;
-}
-
-.stage-root svg .accent {
-  fill: var(--google-blue-dark);
-}
-</style>

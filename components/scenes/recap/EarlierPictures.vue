@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import { HEADS } from '../../../data/attention'
-import { LAB_4, LAB_5 } from '../../../data/labs'
+import { GPT2_STORY, LLAMA_STORY } from '../../../data/labs'
 import MidtermPicture from '../shared/MidtermPicture.vue'
-import PerplexityTable from '../shared/PerplexityTable.vue'
-import { HEADER_Y } from '../shared/octoberLayout'
-import { MARGIN } from '../../stage/layout'
+import LabStory from '../shared/LabStory.vue'
 import AttentionArcs from '../shared/AttentionArcs.vue'
 import Gpt2Architecture from '../shared/Gpt2Architecture.vue'
 import SentenceRow from '../shared/SentenceRow.vue'
@@ -14,7 +12,7 @@ import { thumbnailTransform } from './camera'
 /** Pictures of the past weeks, small, each at its own stop on the time line */
 const props = defineProps<{ show: boolean }>()
 
-const labs = [{ id: 'lab4', lab: LAB_4 }, { id: 'lab5', lab: LAB_5 }] as const
+const labs = [{ id: 'lab4', story: GPT2_STORY }, { id: 'lab5', story: LLAMA_STORY }] as const
 
 /** `went` looking at the period */
 const PERIOD_ROW_Y = 312
@@ -35,9 +33,8 @@ const periodX = HEADS.period.looksAt.map(i => gpt2Sentence.x[i])
         <AttentionArcs :targets="periodX" :color="GPT2_COLOR" />
       </SentenceRow>
     </g>
-    <g v-for="{ id, lab } in labs" :key="id" :transform="thumbnailTransform(id)">
-      <text class="t-title" :x="MARGIN" :y="HEADER_Y">{{ lab.model }}</text>
-      <PerplexityTable :caption="lab.benchmark" :scores="lab.scores" />
+    <g v-for="{ id, story } in labs" :key="id" :transform="thumbnailTransform(id)">
+      <LabStory :story="story" :told="story.moments.length" />
     </g>
     <g :transform="thumbnailTransform('midterm')">
       <MidtermPicture result />

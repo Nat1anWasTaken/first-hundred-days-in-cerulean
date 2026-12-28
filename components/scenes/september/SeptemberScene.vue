@@ -10,20 +10,23 @@ import { CENTER, MARGIN, STAGE } from '../../stage/layout'
 import SceneStage from '../../stage/SceneStage.vue'
 import { ATTENTION_BOX } from '../shared/gpt2Architecture'
 import AttentionArcs from '../shared/AttentionArcs.vue'
+import LabStrip from '../labs/LabStrip.vue'
 import AttentionTitle, { TITLE_Y } from './AttentionTitle.vue'
 import FoundationsList from './FoundationsList.vue'
 import Gpt2Architecture from '../shared/Gpt2Architecture.vue'
+import { ROW_Y } from './layout'
 import PeriodShareBars from './PeriodShareBars.vue'
 import SentenceRow from '../shared/SentenceRow.vue'
 import { bertSentence, gpt2Sentence } from '../shared/sentences'
 
 /**
- * All of September. GPT-2's architecture, then a zoom into its Self-Attention:
+ * The first lab, inside its cell of the map. GPT-2's architecture, then a zoom into its Self-Attention:
  * one sentence, one word (`went`), and where different heads look from it.
  * First BERT alone, then GPT-2 below it.
  */
 const STEPS = [
   'blank', // prelude: the picture fades in
+  'map', // empty cells
   'basics',
   'self-attention',
   'bert-broad',
@@ -34,6 +37,7 @@ const STEPS = [
   'gpt2-previous-token',
   'gpt2-period',
   'period-share',
+  'map-one-done',
 ] as const
 
 const props = defineProps<SceneRange>()
@@ -42,8 +46,6 @@ const scene = useScene(STEPS, props)
 const BERT_COLOR = 'var(--model-bert)'
 const GPT2_COLOR = 'var(--model-gpt2)'
 
-/** Text baselines of the rows */
-const ROW_Y = { single: 312, upper: 192, lower: 328 }
 /** Old lines are gone before new ones are drawn */
 const AFTER_FADE = 250
 const AFTER_ZOOM = 1100
@@ -98,50 +100,62 @@ const boundaryTargets = scene.keyframes({
   'bert-separator': xOf(bertSentence, HEADS.separator.looksAt),
 })
 
+const focus = scene.keyframes<number | null>({ 'blank': null, 'basics': 1, 'map-one-done': null })
+
 const barsShown = scene.beats('period-share', [500, 1500])
 </script>
 
 <template>
   <SceneStage>
-    <g v-if="zoom < 1" :transform="architectureTransform" :opacity="1 - ramp(0.35, 0.8)">
-      <Fade :show="scene.since('basics')">
-        <FoundationsList :lit="scene.since('self-attention')" />
-      </Fade>
-      <Fade :show="scene.since('basics')" :delay="250">
-        <Gpt2Architecture :lit="scene.since('self-attention')" :attention-label="1 - ramp(0, 0.25)" />
-      </Fade>
-    </g>
-
-    <Fade :show="scene.since('bert-broad')" :delay="700">
-      <AttentionTitle :model="scene.since('gpt2-self') ? 'GPT-2' : 'BERT'" />
-      <text class="t-note muted end" :x="STAGE.width - MARGIN" :y="TITLE_Y">注意力模式示意</text>
-    </Fade>
-
-    <Fade :show="scene.since('gpt2-self')" :duration="300" :delay="350">
-      <SentenceRow
-        :transform="`translate(0 ${gpt2Y})`" model="GPT-2" :color="GPT2_COLOR" :sentence="gpt2Sentence"
-        :heads="[HEADS.self.name, HEADS.previousToken.name, HEADS.period.name]" :head="gpt2Head"
-        :hide-future="scene.since('gpt2-self')"
+    <Fade :show="scene.since('map')">
+      <LabStrip
+        :focus="focus"
+        :done="scene.since('map-one-done') ? 1 : 0"
+        :current="scene.since('map-one-done') ? 2 : scene.since('basics') ? 1 : undefined"
       >
-        <AttentionArcs :show="scene.at('gpt2-self')" :targets="xOf(gpt2Sentence, HEADS.self.looksAt)" :color="GPT2_COLOR" :delay="AFTER_SPLIT" />
-        <AttentionArcs :show="scene.at('gpt2-previous-token')" :targets="xOf(gpt2Sentence, HEADS.previousToken.looksAt)" :color="GPT2_COLOR" :delay="AFTER_FADE" />
-        <AttentionArcs :show="scene.since('gpt2-period')" :targets="xOf(gpt2Sentence, HEADS.period.looksAt)" :color="GPT2_COLOR" :delay="AFTER_FADE" />
-      </SentenceRow>
-    </Fade>
+        <template #cell-1>
+          <g v-if="zoom < 1" :transform="architectureTransform" :opacity="1 - ramp(0.35, 0.8)">
+            <Fade :show="scene.since('basics')">
+              <FoundationsList :lit="scene.since('self-attention')" />
+            </Fade>
+            <Fade :show="scene.since('basics')" :delay="250">
+              <Gpt2Architecture :lit="scene.since('self-attention')" :attention-label="1 - ramp(0, 0.25)" />
+            </Fade>
+          </g>
 
-    <g :transform="sentenceTransform" :opacity="ramp(0.2, 0.55)">
-      <SentenceRow
-        :transform="`translate(0 ${bertY})`" model="BERT" :color="BERT_COLOR" :sentence="bertSentence"
-        :heads="[HEADS.broad.name, HEADS.nextToken.name, HEADS.bertPeriod.name, HEADS.separator.name]" :head="bertHead"
-      >
-        <AttentionArcs :show="scene.at('bert-broad')" :targets="xOf(bertSentence, HEADS.broad.looksAt)" :color="BERT_COLOR" thin :delay="AFTER_ZOOM" />
-        <AttentionArcs :show="scene.at('bert-next-token')" :targets="xOf(bertSentence, HEADS.nextToken.looksAt)" :color="BERT_COLOR" :delay="AFTER_FADE" />
-        <AttentionArcs :show="scene.since('bert-periods')" :targets="boundaryTargets" :color="BERT_COLOR" :delay="AFTER_FADE" />
-      </SentenceRow>
-    </g>
+          <Fade :show="scene.since('bert-broad')" :delay="700">
+            <AttentionTitle :model="scene.since('gpt2-self') ? 'GPT-2' : 'BERT'" />
+            <text class="t-note muted end" :x="STAGE.width - MARGIN" :y="TITLE_Y">注意力模式示意</text>
+          </Fade>
 
-    <Fade :show="scene.at('period-share')" :duration="300">
-      <PeriodShareBars :show-uniform="barsShown >= 1" :show-head="barsShown >= 2" />
+          <Fade :show="scene.since('gpt2-self')" :duration="300" :delay="350">
+            <SentenceRow
+              :transform="`translate(0 ${gpt2Y})`" model="GPT-2" :color="GPT2_COLOR" :sentence="gpt2Sentence"
+              :heads="[HEADS.self.name, HEADS.previousToken.name, HEADS.period.name]" :head="gpt2Head"
+              :hide-future="scene.since('gpt2-self')"
+            >
+              <AttentionArcs :show="scene.at('gpt2-self')" :targets="xOf(gpt2Sentence, HEADS.self.looksAt)" :color="GPT2_COLOR" :delay="AFTER_SPLIT" />
+              <AttentionArcs :show="scene.at('gpt2-previous-token')" :targets="xOf(gpt2Sentence, HEADS.previousToken.looksAt)" :color="GPT2_COLOR" :delay="AFTER_FADE" />
+              <AttentionArcs :show="scene.since('gpt2-period')" :targets="xOf(gpt2Sentence, HEADS.period.looksAt)" :color="GPT2_COLOR" :delay="AFTER_FADE" />
+            </SentenceRow>
+          </Fade>
+
+          <g :transform="sentenceTransform" :opacity="ramp(0.2, 0.55)">
+            <SentenceRow
+              :transform="`translate(0 ${bertY})`" model="BERT" :color="BERT_COLOR" :sentence="bertSentence"
+              :heads="[HEADS.broad.name, HEADS.nextToken.name, HEADS.bertPeriod.name, HEADS.separator.name]" :head="bertHead"
+            >
+              <AttentionArcs :show="scene.at('bert-broad')" :targets="xOf(bertSentence, HEADS.broad.looksAt)" :color="BERT_COLOR" thin :delay="AFTER_ZOOM" />
+              <AttentionArcs :show="scene.at('bert-next-token')" :targets="xOf(bertSentence, HEADS.nextToken.looksAt)" :color="BERT_COLOR" :delay="AFTER_FADE" />
+              <AttentionArcs :show="scene.since('bert-periods')" :targets="boundaryTargets" :color="BERT_COLOR" :delay="AFTER_FADE" />
+            </SentenceRow>
+          </g>
+
+          <Fade :show="scene.since('period-share')" :duration="300">
+            <PeriodShareBars :show-uniform="barsShown >= 1" :show-head="barsShown >= 2" />
+          </Fade>
+        </template>
+      </LabStrip>
     </Fade>
   </SceneStage>
 </template>

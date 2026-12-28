@@ -55,7 +55,7 @@ One scene can span several slides. A slide entered from its neighbour starts in 
 
 ### Common edits
 
-- **Change a number:** `data/geometry.ts` (November), `data/labs.ts` (October, with the day of every score), `data/attention.ts` (September), `data/priorWork.ts` (the paper on slide 21). `about()` adds 「約」. Model sizes, token amounts and sample counts: `data/experiments.ts`.
+- **Change a number:** `data/geometry.ts` (November), `data/labs.ts` (October, with the day of every score), `data/attention.ts` (September). `about()` adds 「約」. Model sizes, token amounts and sample counts: `data/experiments.ts`.
 - **Change what a click does:** move the step name in the scene's `keyframes`, or change `from` / `to` in `pages/`.
 - **Split or join slides:** give the same scene two ranges on two slides, or one longer range on one slide. Then check that the notes have one `[click]` per click.
 - **Change the pace:** `composables/motion.ts` holds the default durations (`fade`, `base`, `move`, `slow`), in CSS available as `--motion-fade` and `--motion-move`. Timings that belong to one moment, such as `beats` and delays, are in the scene; the pace of the prompt cursor is in `components/scenes/shared/promptScan.ts`.

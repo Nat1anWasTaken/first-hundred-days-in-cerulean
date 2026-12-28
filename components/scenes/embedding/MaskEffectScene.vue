@@ -16,19 +16,15 @@ import RainReading from './RainReading.vue'
 import SharedTrainingData from './SharedTrainingData.vue'
 
 /**
- * Without the mask, for comparison: two small models and their error, then the
+ * Without the mask, for comparison: a second model comes out of the masked one,
+ * their error, then the
  * sentence about the rain, which says what that error measured and leads on to
  * reading Chinese and predicting English
  */
 const STEPS = [
   'one-model', // prelude: last picture of SoftmaxScene
-  'two-models',
-  'same-vector', // the same fixed table, down to the vector of 「雨」
-  'mask-right',
-  'full-vocabulary',
-  'scores-heading',
-  'score-unmasked',
-  'score-masked',
+  'two-models', // one with the mask, one where 「書」 is still pushed down
+  'scores',
   'ratio', // the difference as probability of the right character
   'rain-blank',
   'rain-answer',
@@ -45,19 +41,18 @@ const scene = useScene(STEPS, props)
 
 const HEADING_Y = 62
 const SCORE_Y = 514
-/** Halfway between the two tables in the `setup` layout, on a whole pixel */
-const setup = modelCenters('setup')
-const BETWEEN_MODELS = Math.floor((setup.left + setup.right) / 2)
 /** Below the two tables in the `result` layout */
 const result = modelCenters('result')
 /** Bracket between the two scores, clear of the score text */
 const RATIO = { from: result.left + 74, to: result.right - 104, y: SCORE_Y - 12 }
 const SCORES = [
-  { step: 'score-unmasked', x: result.left, score: maskEffect.unmasked },
-  { step: 'score-masked', x: result.right, score: maskEffect.masked },
-] as const
+  { x: result.left, score: maskEffect.unmasked },
+  { x: result.right, score: maskEffect.masked },
+]
 
-const layout = scene.keyframes<ModelsLayout>({ 'one-model': 'single', 'two-models': 'setup', 'scores-heading': 'result' })
+const layout = scene.keyframes<ModelsLayout>({ 'one-model': 'single', 'two-models': 'setup', 'scores': 'result' })
+/** The new model first looks like the other one, then only one gets the mask */
+const split = scene.beats('two-models', [900])
 </script>
 
 <template>
@@ -66,17 +61,12 @@ const layout = scene.keyframes<ModelsLayout>({ 'one-model': 'single', 'two-model
     <Fade :show="scene.at('one-model')">
       <ProbabilityLayer :scores="scoresNormal" :masked-rows="[]" caption="評測時，整張詞表一起分" />
     </Fade>
-    <SharedTrainingData :show="!scene.since('scores-heading')" :split="scene.since('two-models')" />
+    <SharedTrainingData :show="!scene.since('scores')" :split="scene.since('two-models')" />
     <MaskModels
       :layout="layout"
       :show="!scene.since('rain-blank')"
-      :right-masked="scene.at('mask-right')"
-      :show-names="scene.since('mask-right')"
-      :same-vector="scene.at('same-vector')"
+      :training="scene.since('two-models') && split > 0"
     />
-    <Fade :show="scene.at('full-vocabulary')">
-      <text class="t-label muted middle" :x="BETWEEN_MODELS" y="516">評測都用完整詞表</text>
-    </Fade>
 
     <RainReading
       :show="scene.since('rain-blank')"
@@ -87,9 +77,9 @@ const layout = scene.keyframes<ModelsLayout>({ 'one-model': 'single', 'two-model
       :english="scene.since('predicts-english')"
     />
     <RainProbability :show="scene.within('share-of-chinese', 'share-of-rain')" :within-chinese="scene.since('share-of-rain')" />
-    <StageNote :show="scene.within('share-of-chinese', 'share-of-rain')" />
+    <StageNote :show="scene.at('one-model', 'two-models') || scene.within('share-of-chinese', 'share-of-rain')" />
 
-    <Fade :show="scene.within('scores-heading', 'ratio')">
+    <Fade :show="scene.within('scores', 'ratio')">
       <text :x="MARGIN" :y="HEADING_Y">
         <tspan class="t-heading">{{ BPB_UNIT }}</tspan>
         <tspan class="t-heading task" dx="12">{{ TASK.chinese }}</tspan>
@@ -107,7 +97,7 @@ const layout = scene.keyframes<ModelsLayout>({ 'one-model': 'single', 'two-model
       />
       <text class="t-label middle" :x="(RATIO.from + RATIO.to) / 2" :y="RATIO.y - 16">正確的字分到的機率，約差 {{ maskEffectRatio.toFixed(1) }} 倍</text>
     </Fade>
-    <Fade v-for="{ step, x, score } in SCORES" :key="step" :show="scene.within(step, 'ratio')">
+    <Fade v-for="{ x, score } in SCORES" :key="x" :show="scene.within('scores', 'ratio')">
       <text class="middle" :x="x" :y="SCORE_Y">
         <tspan v-if="score.approx" class="t-label muted">約 </tspan>
         <tspan class="score">{{ formatScore(score) }}</tspan>

@@ -29,7 +29,8 @@ export const MODELS_PLACEMENT = {
   /** Both on top of each other: the model of the previous part */
   single: { left: 0, right: 0, y: 0, scale: 1 },
   setup: { left: -180, right: 280, y: 53, scale: 0.74 },
-  result: { left: -118, right: 372, y: 44, scale: 0.74 },
+  /** Moves up to leave room for the scores below */
+  result: { left: -180, right: 280, y: 44, scale: 0.74 },
 } as const
 export type ModelsLayout = keyof typeof MODELS_PLACEMENT
 

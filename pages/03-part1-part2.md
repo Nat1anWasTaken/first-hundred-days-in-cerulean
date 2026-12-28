@@ -83,6 +83,46 @@ hideInToc: true
 ---
 layout: default
 class: dense
+title: 猜中文時，只評選字
+---
+
+# 猜中文時，只評選字
+
+<div class="token-choice">
+
+<TokenChoiceDiagram />
+
+<div class="formula">
+
+$$-\log P(y \mid x) = \underbrace{-\log P(y \in V_{\text{lang}} \mid x)}_{\text{選語言}} + \underbrace{-\log P(y \mid y \in V_{\text{lang}}, x)}_{\text{詞內選字（只評這項，BPB ↓）}}$$
+
+</div>
+</div>
+
+<style>
+.token-choice {
+  width: 720px;
+  margin: auto;
+}
+
+.slidev-layout.dense .token-choice .formula {
+  margin-top: 1.5rem;
+}
+</style>
+
+<!--
+那要怎麼評它選字選得好不好？譬如看到「姐姐把書借給」，下一個詞要猜「弟弟」，模型其實要做對兩件事。
+
+第一個是**選語言**，它要先知道這裡該接中文。第二個是**選字**，在所有中文候選裡面，它要挑到「弟弟」，而不是「妹妹」或「雨」。
+
+我現在想知道的是它**選不選得對字**，所以接下來只看後面這一項，也就是只在中文候選裡面比，一樣用 BPB，越低越好。
+
+備查（不用念）｜圖上的比例僅示意。猜中「弟弟」的機率 = 分給中文的機率 × 中文候選內選「弟弟」的機率，取 log 後拆成兩項相加。
+-->
+
+---
+layout: default
+class: dense
 title: 換成猜中文：三個對照變體
 ---
 

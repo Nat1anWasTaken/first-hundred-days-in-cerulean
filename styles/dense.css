@@ -1,0 +1,229 @@
+/*
+ * Dense slides: `class: dense` on `layout: default`. The selectors repeat
+ * `.slidev-layout` so that they win over the theme's own type sizes.
+ */
+.slidev-layout.dense {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.85rem 3rem 1.4rem;
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+.slidev-layout.dense h1 {
+  max-width: none;
+  margin: 0 0 1rem;
+  color: var(--google-ink);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.slidev-layout.dense h2 {
+  margin: 0 0 0.45rem;
+  color: var(--google-ink);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.slidev-layout.dense p {
+  margin: 0.3rem 0;
+}
+
+/* The theme turns the first paragraph into a large subtitle */
+.slidev-layout.dense h1 + p {
+  max-width: none;
+  color: inherit;
+  font-size: inherit;
+  opacity: 1;
+}
+
+.slidev-layout.dense ul,
+.slidev-layout.dense ol {
+  margin: 0.25rem 0;
+  padding-left: 1.15rem;
+}
+
+.slidev-layout.dense li {
+  margin: 0.42rem 0;
+  padding-left: 0.15rem;
+}
+
+/* Tables */
+.slidev-layout.dense table {
+  margin: 0.4rem 0;
+  border-radius: 6px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.slidev-layout.dense th,
+.slidev-layout.dense td {
+  padding: 0.45rem 0.65rem;
+  line-height: 1.35;
+}
+
+.slidev-layout.dense .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.slidev-layout.dense .hi {
+  background: var(--google-blue-soft);
+  font-weight: 600;
+}
+
+.slidev-layout.dense .muted {
+  color: var(--google-muted);
+}
+
+.slidev-layout.dense .delta-good {
+  color: var(--google-green-dark);
+}
+
+.slidev-layout.dense .delta-bad {
+  color: var(--google-red);
+}
+
+/* Unit and direction below a column heading */
+.slidev-layout.dense th .unit {
+  color: var(--google-muted);
+  font-size: 12px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* Columns */
+.dense :is(.cols-2, .cols-3, .cols-55-45, .cols-45-55, .cols-60-40, .cols-40-60) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1.75rem;
+}
+
+.dense .cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.dense .cols-55-45 {
+  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+}
+
+.dense .cols-45-55 {
+  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+}
+
+.dense .cols-60-40 {
+  grid-template-columns: minmax(0, 60fr) minmax(0, 40fr);
+}
+
+.dense .cols-40-60 {
+  grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+}
+
+/* Blocks */
+.dense .stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.dense .panel {
+  padding: 0.7rem 0.95rem;
+  border: 1px solid var(--google-border);
+  border-radius: 8px;
+  background: #fafbfc;
+}
+
+.dense :is(.panel, .note-bar) > :first-child {
+  margin-top: 0;
+}
+
+.dense :is(.panel, .note-bar) > :last-child {
+  margin-bottom: 0;
+}
+
+/* Takeaway at the bottom of the slide; a direct child of the slide */
+.slidev-layout.dense .note-bar {
+  margin: auto 0 0;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--google-border);
+  color: var(--google-muted);
+  font-size: 13.5px;
+}
+
+.dense .formula .katex {
+  font-size: 1.05em;
+}
+
+.dense .formula .katex-display {
+  margin: 0.2rem 0;
+}
+
+/* Language label with its colour: <span class="tag-lang zh">中文</span> */
+.dense .tag-lang {
+  --tag: var(--google-gray);
+  white-space: nowrap;
+}
+
+.dense .tag-lang::before {
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  margin-right: 0.35em;
+  border-radius: 50%;
+  background: var(--tag);
+  content: '';
+}
+
+.dense .tag-lang.zh { --tag: var(--lang-zh); }
+.dense .tag-lang.en { --tag: var(--lang-en); }
+.dense .tag-lang.es { --tag: var(--lang-es); }
+.dense .tag-lang.de { --tag: var(--lang-de); }
+.dense .tag-lang.ru { --tag: var(--lang-ru); }
+.dense .tag-lang.fake-fr { --tag: var(--lang-fake-fr); }
+
+.dense .slide-num {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 0.6rem;
+  color: var(--google-gray);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Lettering of the static figures in components/dense/ */
+.dense-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.dense-svg text {
+  fill: var(--google-ink);
+  font-family: var(--deck-font-sans);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dense-svg .small {
+  font-size: 11.5px;
+}
+
+.dense-svg .strong {
+  font-weight: 600;
+}
+
+.dense-svg .muted {
+  fill: var(--google-muted);
+}
+
+.dense-svg .middle {
+  text-anchor: middle;
+}
+
+.dense-svg .end {
+  text-anchor: end;
+}

@@ -1,7 +1,7 @@
 ---
 layout: cover
 title: First hundred days in Cerulean
-meta: Nathan · Cerulean Semester Report · 2026
+meta: Cerulean Semester Report · 2026
 ---
 
 # First hundred days *in Cerulean*
@@ -15,8 +15,11 @@ title: Who am I
 # Who am I
 
 <div class="opening-who">
-  <img src="/images/nathan.jpg" alt="Nathan">
-  <p class="opening-who-name">Nathan</p>
+  <img src="/images/nathan.jpg" alt="董兆陽">
+  <div>
+    <p class="opening-who-name">董兆陽</p>
+    <p class="opening-who-alias">Nathan</p>
+  </div>
 </div>
 
 <style>
@@ -41,14 +44,21 @@ title: Who am I
   color: var(--google-ink);
   font-size: 36px;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.opening-who-alias {
+  margin: 0.25rem 0 0;
+  color: var(--google-gray);
+  font-size: 22px;
+  line-height: 1.3;
 }
 </style>
 
 <!--
 - 過去主要在做軟體工程（前端、後端等）
-- 從未碰過 ML，完全沒有基礎
 - 九月被 Ak 邀請進 Study Group
+- 在這之前從未碰過 ML，完全沒有基礎
 -->
 
 ---

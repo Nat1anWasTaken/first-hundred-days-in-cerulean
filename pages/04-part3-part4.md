@@ -95,67 +95,49 @@ hideInToc: true
 <QuestionMap current="center" />
 
 <!--
-借來的 Embedding 在選中文上比較差，
-看起來是**模型不熟悉現成 Embedding 的空間**，
-如果我們把整群中文向量**平移**到**模型熟悉的空間**中，補得回來嗎？
+那會不會是 Qwen3 這張表裡，整群中文向量離 Transformer **習慣的位置太遠**？如果我們在兩張表裡，分別把中文向量平移到**各自的訓練語言向量中心**，選字的落差補得回來嗎？
 -->
 
 ---
 layout: default
 class: dense
-title: Mean-Centering 補齊中文選字，但略傷跨語言幫助
+title: 把整群中文向量平移，選字會更準嗎？
+clicks: 5
 ---
 
-# Mean-Centering 補齊中文選字，但略傷跨語言幫助
+# 把整群中文向量平移，選字會更準嗎？
 
-<div class="cols-55-45" style="align-items: start;">
-<div class="stack">
+<div class="cols-40-60 centering-result">
 
-<div style="max-width: 310px; margin: 0 auto; width: 100%;">
-  <CenteringDiagram />
-</div>
+<CenteringMotionDiagram :step="$clicks" />
 
-<div class="formula">
-
-$\mathbf{e}'_i = \mathbf{e}_i - \mu_{\text{zh}} + \mu_{\text{train}}$ <span class="muted">（免重練，讀寫皆套用）</span>
+<ChartChoiceGap variant="center" :step="$clicks" />
 
 </div>
 
-<div v-click="1">
-<table>
-  <thead>
-    <tr><th>中文詞內選字<br><span class="unit">BPB，越低越好</span></th><th class="num">置中前</th><th class="num">置中後</th><th class="num">Δ</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>Qwen3（詞頻）</td><td class="num">4.389</td><td class="num">約 3.233</td><td class="num delta-good">−1.156</td></tr>
-    <tr><td>自訓表（詞頻）</td><td class="num">3.618</td><td class="num">約 3.061</td><td class="num delta-good">−0.557</td></tr>
-    <tr><td>自訓表（等權重）</td><td class="num">3.618</td><td class="num">約 3.011</td><td class="num delta-good">−0.607</td></tr>
-  </tbody>
-</table>
-
-<p class="muted" style="font-size: 13.5px;">兩表差距從 0.77 縮到 0.17</p>
-</div>
-
-</div>
-<div class="stack" v-click="2">
-
-<ChartP4CenteringTradeoff />
-
-- 平移把中文移回模型習慣的子空間，同語選字大幅改善
-- 但也改變了「書」和 book 的距離，猜英文退步 +0.066
-
-</div>
-</div>
+<style>
+.dense .centering-result {
+  align-items: center;
+  margin: auto 0;
+}
+</style>
 
 <!--
-- 介紹免重練干預 **Mean-Centering**：
-  - 動機：既然落差在整群中文向量的整體位置，直接把整群中文平移到訓練語言中心
-  - 做法：$\mathbf{e}'_i = \mathbf{e}_i - \mu_{\text{zh}} + \mu_{\text{train}}$（$\mu$ 依 token 頻率加權，讀寫兩端都套用；純平移，中文內部相對距離不變）
-- [click] 揭露中文詞內選字表格：
-  - Qwen3 大降 −1.156（4.389 → 3.233）；自訓表降 −0.557（3.618 → 3.061，遠低於前面 Random 3.498，也解答當初 Frozen 為何輸 Random）
-  - 兩表差距從 0.77 縮到 0.17；拿掉詞頻改等權重也有 3.011 → 進步主因是平移本身
-  - 補充：自訓完整詞表淨降 −0.501（其中選語言微升 +0.057）
-- [click] 揭露右圖跨語言取捨（自訓表 zh→en）：
-  - 正確原文從 0.857 退到 0.923（無關 1.128 → 1.149），淨幫助從 0.271 縮到 0.226
-  - 幾何取捨：移回 Transformer 習慣子空間改善同語選字，但也改變了「書」和 `book` 的距離
+先恢復原配對，兩表差約 **0.77**。
+
+[click] 這邊做一件叫做 **Mean-Centering** 的事情，先找出中文和訓練四語的詞頻加權中心。
+
+[click] 再把每個中文字**平移過去**，讓中心重合，猜想成立的話，差距會縮小。
+
+[click] 兩邊都進步了。Qwen3 從 **4.39 降到約 3.23**，兩張表只差 **0.17** 左右。
+
+剛才把配對打亂，兩邊還差將近 0.7。這次保留原配對，只把整群向量平移，就補回了**原本將近八成的落差**。
+
+所以這個結果支持我們剛才的猜想。**整群中文向量相對於訓練語言的位置，確實會影響模型選中文字的能力。**
+
+[click] 不過「書」和 book 的**相對位置也變了**。那回到最初用中文猜英文，**幫助也會變多嗎？**
+
+[click] 回到自訓表的 Frozen，原文幫助反而從 **0.271** 降到 **0.226**。同一個平移，**選字變準了，讀中文的幫助卻少了一點**。
+
+備查（不用念）｜公式：e′ᵢ = eᵢ − μ_zh + μ_train，μ 依詞頻加權，讀寫兩端都套用，不重練。詞頻的統計資料和測試集分開。改用等權重平均的中心，Frozen 約 3.011，跟詞頻加權的約 3.061 差不多，所以進步主要來自平移本身。自訓表在完整詞表上 3.632 → 3.131，淨降 0.501（語言內選字 −0.557，選語言 +0.057）。英文預測原始分數：無關中文 1.128 → 1.149，正確原文 0.857 → 0.923。中文候選內選字的平移後數值由差值推算，標「約」。seed 42。
 -->

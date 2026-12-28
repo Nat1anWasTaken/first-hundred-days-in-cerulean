@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { QUESTION_MAP } from '../../data/questionMap'
+import { ANSWER_ORDER, QUESTION_MAP } from '../../data/questionMap'
 import MapIcon from './MapIcon.vue'
 
 /**
@@ -8,8 +8,11 @@ import MapIcon from './MapIcon.vue'
  * its experiment changes. Without `current` the whole map is lit. With it, that
  * question, the one about to be told, is highlighted; the ones told before it
  * stay lit and the ones after it are dimmed.
+ *
+ * `answered` is for the summary: that many questions, in `ANSWER_ORDER`, show
+ * their short answer instead of the picture, and the latest one is highlighted.
  */
-const props = defineProps<{ current?: string }>()
+const props = withDefaults(defineProps<{ current?: string, answered?: number }>(), { answered: 0 })
 
 const NODE = { width: 158, picture: 84 }
 const COLUMN = { x: 26, step: 192.5 }
@@ -29,7 +32,8 @@ const nodes = computed(() => QUESTION_MAP.map((node, i) => ({
   x: COLUMN.x + node.column * COLUMN.step,
   y: ROW.y + node.row * ROW.step,
   lit: i <= currentIndex.value,
-  current: i === currentIndex.value,
+  current: i === currentIndex.value || node.id === ANSWER_ORDER[props.answered - 1],
+  answered: ANSWER_ORDER.slice(0, props.answered).includes(node.id),
 })))
 
 const links = computed(() => nodes.value.flatMap(node => node.from.map((id) => {
@@ -56,11 +60,15 @@ const links = computed(() => nodes.value.flatMap(node => node.from.map((id) => {
       v-for="node in nodes"
       :key="node.id"
       class="node"
-      :class="{ lit: node.lit, current: node.current }"
+      :class="{ lit: node.lit, current: node.current, answered: node.answered }"
       :style="{ left: `${node.x}px`, top: `${node.y}px`, width: `${NODE.width}px` }"
     >
       <div class="picture" :style="{ height: `${NODE.picture}px` }">
         <MapIcon :id="node.id" />
+        <div class="answer">
+          <strong>{{ node.answer.short }}</strong>
+          <span v-if="node.answer.note">{{ node.answer.note }}</span>
+        </div>
       </div>
       <div class="label">
         {{ node.label }}
@@ -113,7 +121,35 @@ path.current {
   box-shadow: 0 0 0 4px var(--google-blue);
 }
 
-.node:not(.lit) .picture > * {
+.answer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: var(--google-blue-soft);
+  color: var(--google-ink);
+  line-height: 1.3;
+  opacity: 0;
+  transition: opacity 450ms;
+}
+
+.node.answered .answer {
+  opacity: 1;
+}
+
+.answer strong {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.answer span {
+  font-size: 15px;
+}
+
+.node:not(.lit) .picture > :not(.answer) {
   opacity: 0.25;
   filter: grayscale(1);
 }

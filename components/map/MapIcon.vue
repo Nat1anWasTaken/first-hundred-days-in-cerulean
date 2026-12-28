@@ -15,7 +15,6 @@ const EN = 'var(--lang-en)'
 /** Questions about which table meets which Transformer */
 const MODELS: Record<string, { rows: string[], reads: string[], borrowed?: boolean }> = {
   root: { rows: [...FOUR, ZH], reads: FOUR },
-  experience: { rows: [...FOUR, ZH], reads: [EN] },
   source: { rows: [...FOUR, ZH], reads: FOUR, borrowed: true },
 }
 

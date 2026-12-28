@@ -15,7 +15,7 @@ import QuestionField from './QuestionField.vue'
 
 /**
  * End of the talk: the answer to the first question, the key discoveries,
- * how little Chinese there is in training data and what to do about it, then the camera pulls back from the four finished parts until they are lost among all the open questions.
+ * how little Chinese there is in training data and what to do about it, then the camera pulls back from the finished parts until they are lost among all the open questions.
  */
 const STEPS = [
   'filmstrip', // prelude: last picture of EnglishAfterCenteringScene
@@ -45,9 +45,9 @@ const discoveries = scene.keyframes({ 'question': 0, 'recap-1': 1, 'recap-2': 2,
 const shares = scene.keyframes({ 'question': 0, 'share-web': 1, 'share-models': LANGUAGE_SHARES.length })
 const shareScale = scene.tween({ 'question': 100, 'share-zoom': 5 }, { duration: 1600 })
 
-/** Size of the four pictures once everything is in view */
+/** Size of the pictures once everything is in view */
 const FILM_SCALE = 0.26
-/** 0 = the four pictures fill the slide, 1 = everything is in view */
+/** 0 = the pictures fill the slide, 1 = everything is in view */
 const pullBack = scene.tween({ 'filmstrip': 0, 'many-questions': 1 }, { duration: 4200 })
 /** Clock for the questions, which appear one after another; ends after the last one */
 const FIELD_TIME = 4600
@@ -56,7 +56,7 @@ const zoomAround = (scale: number) => `translate(${CENTER.x} ${CENTER.y}) scale(
 /** Constant perceived speed */
 const zoom = computed(() => FILM_SCALE ** (pullBack.value - 1))
 
-/** 「Q&A」 takes the place of the four pictures and drives the questions off the slide, ever faster */
+/** 「Q&A」 takes the place of the pictures and drives the questions off the slide, ever faster */
 const scatter = scene.tween({ 'filmstrip': 0, 'q-and-a': 1 }, {
   duration: 1400,
   // They set off at some speed: starting from rest looks like a hitch after 「Q&A」 has appeared.
@@ -87,7 +87,7 @@ const scatter = scene.tween({ 'filmstrip': 0, 'q-and-a': 1 }, {
     <g class="camera" :transform="zoomAround(zoom)">
       <Fade :show="scene.at('filmstrip', 'four-parts', 'many-questions')" :delay="scene.at('four-parts') ? 300 : 0">
         <g :transform="zoomAround(FILM_SCALE)">
-          <Filmstrip :done="4" />
+          <Filmstrip :parts="[1, 2, 4]" :done="3" />
         </g>
       </Fade>
     </g>

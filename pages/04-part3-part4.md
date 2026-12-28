@@ -4,73 +4,10 @@ title: 實驗地圖
 hideInToc: true
 ---
 
-<QuestionMap current="experience" />
-
-<!--
-在我走完這些問題後，大概已經對這個方向有了點底，
-
-再來，我也想回到核心問題，往另一個方向試試看，
-
-**模型一定要讀過多種語言嗎？** 如果我們只拿**一種語言訓練**，結果會差多少？
--->
-
----
-layout: default
-class: dense
-title: 只讀英文也用得上，但四語組獲益更大
----
-
-# 只讀英文也用得上，但四語組獲益更大
-
-<div class="cols-40-60" style="align-items: center;">
-<div class="stack">
-
-<div class="panel">
-
-<h2>重練變體：純英文</h2>
-
-- 凍結**同一張 Multilingual Embedding**
-- 300M Transformer 改用 **20B 純英文**重練（跑 2 seeds）
-- 測試 Transformer 是否需要多語訓練經驗
-
-</div>
-
-<div v-click="2">
-
-- 只讀英文也降了 **0.218 / 0.179**，但兩次都小於四語組
-- 不過純英文組讀了 **2.5 倍**英文（20B vs. 8B），baseline 本來就較低
-
-</div>
-
-</div>
-<div v-click="1">
-
-<ChartP3EnglishOnly />
-
-</div>
-</div>
-
-<!--
-- 動機：前面 Frozen 雖沒讀過中文，但讀了英西德俄四語，有多語經驗 → 如果 Transformer 從頭到尾只讀英文呢？
-- 介紹重練變體 **純英文**：
-  - 凍結**同一張 Multilingual 表**
-  - 唯一差別：300M Transformer 的 20B 訓練資料從四語全改成**純英文**，跑 seed 42 / 43
-- [click] 揭露圖表：只讀英文也能從中文原文獲益（s42: 1.092 → 0.874；s43: 1.128 → 0.949），但兩次降幅都小於四語組（−0.271 / −0.296）
-- [click] 兩種可能（尚未驗證）：
-  - 多語訓練讓 Transformer 更會利用跨語言結構
-  - Confound：純英文讀了 2.5× 英文（20B vs. 8B），無關中文 baseline 本就較低，可降空間較小
--->
-
----
-layout: stage
-title: 實驗地圖
-hideInToc: true
----
-
 <QuestionMap current="source" />
 
 <!--
-再次回來，直到剛才，我們用的都是自己訓練出來的 Embedding，那既然 Transfer 有到，**能不能拿現成的 Embedding 來用？**
+前面我們看到，向量的長度和方向都會影響模型能不能用上中文。到目前為止，我們用的都是自己訓練的 Embedding。如果直接借用現成模型的 Embedding，**讀中文和選中文字的表現會怎麼變？**
 -->
 
 ---

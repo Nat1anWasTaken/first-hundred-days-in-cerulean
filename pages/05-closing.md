@@ -46,7 +46,7 @@ title: 還有好多問題
 <ClosingScene from="four-parts" to="many-questions" />
 
 <!--
-- 這四格，就是這一個多月做完的四個部分
+- 這三格，就是今天分享的三個部分
 - 九月剛進 Study Group 的時候，大概連第一格的問題都想不到
 - [click] 現在反而是想探索的問題太多了（跨語言、跨模態、表徵結構、尺度…），還不知道要先做哪一個
 - （停一拍，讓問題跑完）
@@ -62,7 +62,55 @@ title: Q&A
 
 <!--
 - 謝謝兩位老師
-- （按 `v` 跳到備用頁）
+- （按 `v` 看純英文對照，下一頁是 Embedding 來源）
+-->
+
+---
+layout: default
+class: dense
+title: Q&A 備用｜Transformer 一定要讀過多種語言嗎？
+hideInToc: true
+---
+
+# 只讀英文也用得上，但四語組獲益更大
+
+<div class="cols-40-60" style="align-items: center;">
+<div class="stack">
+
+<div class="panel">
+
+<h2>重練變體：純英文</h2>
+
+- 凍結**同一張 Multilingual Embedding**
+- 300M Transformer 改用 **20B 純英文**重練（跑 2 seeds）
+- 測試 Transformer 是否需要多語訓練經驗
+
+</div>
+
+<div v-click="2">
+
+- 只讀英文也降了 **0.218 / 0.179**，但兩次都小於四語組
+- 不過純英文組讀了 **2.5 倍**英文（20B vs. 8B），baseline 本來就較低
+
+</div>
+
+</div>
+<div v-click="1">
+
+<ChartP3EnglishOnly />
+
+</div>
+</div>
+
+<!--
+- 動機：前面 Frozen 雖沒讀過中文，但讀了英西德俄四語，有多語經驗 → 如果 Transformer 從頭到尾只讀英文呢？
+- 介紹重練變體 **純英文**：
+  - 凍結**同一張 Multilingual 表**
+  - 唯一差別：300M Transformer 的 20B 訓練資料從四語全改成**純英文**，跑 seed 42 / 43
+- [click] 揭露圖表：只讀英文也能從中文原文獲益（s42: 1.092 → 0.874；s43: 1.128 → 0.949），但兩次降幅都小於四語組（−0.271 / −0.296）
+- [click] 兩種可能（尚未驗證）：
+  - 多語訓練讓 Transformer 更會利用跨語言結構
+  - Confound：純英文讀了 2.5× 英文（20B vs. 8B），無關中文 baseline 本就較低，可降空間較小
 -->
 
 ---

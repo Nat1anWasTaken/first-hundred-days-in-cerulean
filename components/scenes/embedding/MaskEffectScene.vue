@@ -35,8 +35,8 @@ const STEPS = [
   'share-of-chinese',
   'share-of-rain',
   'rain-again',
-  'reads-chinese',
-  'predicts-chinese',
+  'predicts-chinese', // the output half ends here
+  'reads-chinese', // then what comes before it: understanding the context
   'predicts-english',
 ] as const
 

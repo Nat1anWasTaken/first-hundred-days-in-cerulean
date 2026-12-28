@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import type { SceneRange } from '../../../composables/useScene'
-import type { StopId } from './timelineLayout'
+import type { StopId } from '../shared/timelineLayout'
 import { computed } from 'vue'
 import { useScene } from '../../../composables/useScene'
 import { TIMELINE } from '../../../data/timeline'
 import SceneStage from '../../stage/SceneStage.vue'
+import GeometryStop from '../shared/GeometryStop.vue'
 import TimeAxis from '../shared/TimeAxis.vue'
+import { axisExtent, BRIGHTNESS, stopPositions, timelineMonths } from '../shared/timelineLayout'
+import TimelineStop from '../shared/TimelineStop.vue'
 import { pullBackTransform } from './camera'
 import EarlierPictures from './EarlierPictures.vue'
-import { axisExtent, stopPositions, timelineMonths } from './timelineLayout'
-import TimelineStop from './TimelineStop.vue'
 
 /** From the midterm result back to the whole semester */
 const props = defineProps<SceneRange>()
@@ -21,6 +22,8 @@ const scene = useScene([
   'october',
   'first-half',
   'whole-semester',
+  'geometry',
+  'geometry-grown', // ModelScene zooms into the dot from here
 ], props)
 
 // — Camera: rest on the result for a moment, then pull back
@@ -33,7 +36,6 @@ const SEPTEMBER: StopId[] = ['lab1', 'lab2', 'lab3']
 const OCTOBER: StopId[] = ['lab4', 'lab5', 'midterm']
 const FIRST_HALF: StopId[] = ['start', ...SEPTEMBER, ...OCTOBER]
 const ALL = TIMELINE.map(node => node.id)
-const BRIGHTNESS = { lit: 1, passed: 0.5, waiting: 0.22, hidden: 0 }
 
 const lights = scene.keyframes<{ lit: StopId[], passed?: StopId[] }>({
   'midterm-result': { lit: ['start'] },
@@ -41,6 +43,7 @@ const lights = scene.keyframes<{ lit: StopId[], passed?: StopId[] }>({
   'october': { lit: OCTOBER, passed: ['start', ...SEPTEMBER] },
   'first-half': { lit: FIRST_HALF },
   'whole-semester': { lit: ALL },
+  'geometry-grown': { lit: [] },
 })
 
 function brightness(id: StopId) {
@@ -48,7 +51,7 @@ function brightness(id: StopId) {
     return BRIGHTNESS.lit
   if (lights.value.passed?.includes(id))
     return BRIGHTNESS.passed
-  return FIRST_HALF.includes(id) ? BRIGHTNESS.waiting : BRIGHTNESS.hidden
+  return isWhole.value || FIRST_HALF.includes(id) ? BRIGHTNESS.waiting : BRIGHTNESS.hidden
 }
 
 // — Room for November and December
@@ -76,6 +79,7 @@ const newStopDelay = (id: StopId) => scene.at('whole-semester') && !FIRST_HALF.i
         :show-text="arrival >= 2"
         :delay="newStopDelay(node.id)"
       />
+      <GeometryStop :show="scene.since('geometry')" :grown="scene.since('geometry-grown')" />
       <EarlierPictures :show="arrival < 1" />
     </g>
   </SceneStage>

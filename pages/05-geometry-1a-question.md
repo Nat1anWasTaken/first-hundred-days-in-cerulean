@@ -3,27 +3,42 @@ layout: stage
 title: Seen Through Geometry
 ---
 
-<QuestionScene from="question" to="two-points" />
+<ModelScene from="september-figure" to="predict" />
 
 <!--
-拿我們後來做的中文這一組來說，如果整個模型裡面，只有 Embedding 學過中文，中間的 Transformer 從頭到尾都沒讀過中文，那它還能不能用得上中文？
+在講這個題目之前，我想先回到九月那張模型圖。[click] 模型讀到「書」的時候，會從 Embedding 這張表裡面拿出一個向量。[click] 等到它要預測下一個字，又會拿中間算出來的結果，跟表裡每一列做內積。
 
-一般的多語言模型，Embedding 跟中間的 Transformer 都讀過中文。所以最後它會用中文，很難看出光是這張表就給了它多少資訊。
-
-[click] 我當時想，假設「書」跟 book 的向量離得很近。那一個在英文裡讀過很多次 book 的 Transformer，第一次拿到「書」的向量，有沒有可能就用得上它以前學過的東西？
+所以你看，左邊讀到「書」，跟右邊算「書」的分數，用的是同一個向量。
 -->
 
 ---
 layout: stage
-title: 讀取和預測用同一張表
+title: 只有 Embedding 學過中文？
 ---
 
-<ModelScene from="september-figure" to="predict" />
+<ModelScene from="vectors" to="question" />
 
 <!--
-這裡我用的是九月那張模型圖。[click] 模型讀到「書」的時候，會從這張表裡面拿出一個向量。[click] 等到它要預測下一個字，又會拿中間算出來的結果，跟表裡每一列做內積。
+那我們走進這張表裡面看。每一列都是一個向量，可以想成空間裡的一個點。假設中文跟英文在這裡是對齊的，意思一樣的字就會靠在一起。
 
-所以你看，左邊讀到「書」，跟右邊算「書」的分數，用的是同一個向量。
+[click] 像「書」跟 book 就離得很近。那我當時想，一個在英文裡讀過很多次 book 的 Transformer，第一次拿到「書」的向量，有沒有可能就用得上它以前學過的東西？
+
+[click] 可是一般的多語言模型，Embedding 跟中間的 Transformer 都讀過中文。所以最後它會用中文，很難看出光是這張表就給了它多少資訊。
+
+[click] 所以我想問的是，如果整個模型裡面，只有 Embedding 學過中文，中間的 Transformer 從頭到尾都沒讀過中文，那它還能不能用得上中文？
+-->
+
+---
+layout: stage
+title: 四個部分的地圖
+---
+
+<ModelScene from="map" to="map" />
+
+<!--
+為了回答這個問題，我們後來做了一系列實驗，接下來會分成四個部分講。現在這四格都還是空的，每講完一個部分，我就把它填上去。
+
+先從第一格開始。
 -->
 
 ---
@@ -34,7 +49,7 @@ title: 固定 Embedding，重練 Transformer
 <ModelScene from="original" to="read-chinese" />
 
 <!--
-所以我先訓練一個有讀過中文的多語言模型，[click] 只把它的 Embedding 留下來，固定住。[click] 中間整個 Transformer 都換掉，從頭開始練。
+要回答這個問題，我先訓練一個像剛才那樣、兩邊都讀過中文的多語言模型，[click] 只把它的 Embedding 留下來，固定住。[click] 中間整個 Transformer 都換掉，從頭開始練。
 
 這個新的 Transformer 大約有三億個參數。[click] 我們讓它讀了兩百億個 token，裡面只有英文、西班牙文、德文跟俄文。[click] 等它練完，才把中文拿給它讀。
 -->
@@ -86,13 +101,13 @@ title: 輸出端的「書」
 <SoftmaxScene from="never-read" to="never-answer" />
 
 <!--
-剛才查的是模型讀進去的東西。[click] 其實右邊還有一個「書」。模型要預測下一個 token 的時候，會拿 Transformer 的輸出跟表裡每一列做內積，每個 token 都拿到一個分數。
+訓練資料裡沒有中文，所以左邊這個「書」，Transformer 一次都沒讀到。[click] 可是右邊還有一個「書」。模型要預測下一個 token 的時候，會拿 Transformer 的輸出跟表裡每一列做內積，每個 token 都拿到一個分數。
 
 [click] 這些分數再經過 softmax，變成機率，全部加起來剛好是 1。所以表裡每個 token，每一步都在分同一份機率。
 
 [click] 比如說，現在正確答案是 book。訓練就是要讓 book 分到的機率越高越好，loss 才會下降。
 
-[click] 可是訓練資料裡沒有中文，所以「書」每一步都在候選裡，卻一次都不會是正確答案。
+[click] 那「書」呢？它每一步都在候選裡，卻一次都不會是正確答案。
 -->
 
 ---

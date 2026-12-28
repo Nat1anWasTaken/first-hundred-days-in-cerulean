@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { TimelineNode } from '../../../data/timeline'
 import { computed } from 'vue'
-import { AXIS } from '../shared/timeAxis'
+import { AXIS } from './timeAxis'
 import { isAbove, STOP, stopBaselines } from './timelineLayout'
 
 /** One stop on the time line: dot, short leader and its text */

@@ -1,7 +1,7 @@
 import type { TimelineId } from '../../../data/timeline'
-import type { MonthRegion } from '../shared/timeAxis'
+import type { MonthRegion } from './timeAxis'
 import { TIMELINE } from '../../../data/timeline'
-import { AXIS } from '../shared/timeAxis'
+import { AXIS } from './timeAxis'
 
 /**
  * Everything horizontal, in stage units: first while the line only reaches the
@@ -14,11 +14,17 @@ const FIRST_HALF = {
   end: 686,
 }
 const WHOLE_SEMESTER = {
-  stops: { start: 64, lab1: 145, lab2: 226, lab3: 307, lab4: 388, lab5: 467, midterm: 545, lab6: 628, lab7: 716, lab8: 792 },
+  stops: { start: 64, lab1: 145, lab2: 226, lab3: 307, lab4: 388, lab5: 467, midterm: 545, lab6: 612, lab7: 706, lab8: 794 },
   october: 335,
   november: 572,
-  december: 734,
+  december: 781,
 }
+
+/**
+ * The research question of November, between Lab 7 and Lab 8. Its text stands
+ * above those of its neighbours, so the leader passes between them.
+ */
+export const GEOMETRY_STOP = { x: 762, titleY: 104, radius: 5, grownRadius: 16 } as const
 
 /** Text block of a stop, measured from the axis */
 export const STOP = {
@@ -35,6 +41,9 @@ export const STOP = {
 } as const
 
 export type StopId = TimelineId
+
+/** Opacity of a stop */
+export const BRIGHTNESS = { lit: 1, passed: 0.5, waiting: 0.22, hidden: 0 } as const
 
 export const isAbove = (order: number) => order % 2 === 1
 

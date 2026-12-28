@@ -1,8 +1,9 @@
-import type { StopId } from './timelineLayout'
+import type { StopId } from '../shared/timelineLayout'
 import { TIMELINE } from '../../../data/timeline'
 import { STAGE } from '../../stage/layout'
 import { AXIS } from '../shared/timeAxis'
-import { isAbove, STOP, stopPositions } from './timelineLayout'
+import { isAbove, STOP, stopPositions } from '../shared/timelineLayout'
+import { zoomIntoTransform } from '../shared/zoomInto'
 
 /** Size of an earlier slide when it sits on the time line */
 const THUMBNAIL_SCALE = 0.17
@@ -27,9 +28,5 @@ export function thumbnailTransform(id: StopId) {
  * 0 = its thumbnail fills the stage exactly, 1 = time line at normal size.
  */
 export function pullBackTransform(progress: number) {
-  const origin = thumbnailOrigin('midterm')
-  const zoom = (1 / THUMBNAIL_SCALE) ** (1 - progress)
-  // The one point that stays where it is during the whole movement
-  const fixed = { x: origin.x / (1 - THUMBNAIL_SCALE), y: origin.y / (1 - THUMBNAIL_SCALE) }
-  return `translate(${fixed.x * (1 - zoom)} ${fixed.y * (1 - zoom)}) scale(${zoom})`
+  return zoomIntoTransform(thumbnailOrigin('midterm'), THUMBNAIL_SCALE, 1 - progress)
 }

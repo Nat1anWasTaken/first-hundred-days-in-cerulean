@@ -90,5 +90,5 @@ title: 九月到十二月
 
 我們幾乎走過了整個 LLM Pre-training 
 
-[click] 今天會想分享的是在 11 月左右做的一個偏向探索、理解的 Research（Seen Through Geometry）
+[click] 今天會想分享的是在 11 月左右做的一個偏向探索的 Research（Seen Through Geometry）
 -->

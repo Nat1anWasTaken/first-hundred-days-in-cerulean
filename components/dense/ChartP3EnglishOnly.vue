@@ -4,10 +4,10 @@ import type { DotRow } from './DotRangeChart.vue'
 import { english } from '../../data/geometry'
 import DotRangeChart from './DotRangeChart.vue'
 
-/** Slide 12: unrelated vs. correct Chinese source, four-language vs. English-only Transformer */
+/** Backup: unrelated vs. correct Chinese source, four-language vs. English-only Transformer */
 const COLOR = 'var(--lang-en)'
 
-const drop = (from: Score, to: Score) => `−${(from.value - to.value).toFixed(3)}`
+const gain = (from: Score, to: Score) => `幫助 ${(from.value - to.value).toFixed(3)}`
 
 const row = (label: string, pair: { unrelated: Score, correct: Score }, highlight = false): DotRow => ({
   label,
@@ -16,7 +16,7 @@ const row = (label: string, pair: { unrelated: Score, correct: Score }, highligh
     { ...pair.unrelated, color: COLOR, hollow: true },
     { ...pair.correct, color: COLOR },
   ],
-  connectors: [{ from: 0, to: 1, delta: drop(pair.unrelated, pair.correct), deltaColor: 'var(--lang-en-dark)' }],
+  connectors: [{ from: 0, to: 1, delta: gain(pair.unrelated, pair.correct), deltaColor: 'var(--lang-en-dark)' }],
 })
 
 const rows = [
@@ -34,7 +34,7 @@ const legend = [
 
 <template>
   <DotRangeChart
-    title="FLORES+ zh→en"
+    title="英文預測誤差（FLORES+）"
     :domain="[0.78, 1.18]"
     :ticks="[0.8, 0.9, 1.0, 1.1]"
     :rows="rows"

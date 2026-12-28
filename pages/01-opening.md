@@ -73,7 +73,7 @@ title: 九月到十二月
 
 <!--
 ## Reviewing the past
-自從加入後這幾個月做了很多事情，
+自從加入後，做了很多事情，
 
 從 9 ~ 10 月的從頭實作 GPT-2、做 Attention 實驗，
 到 11 月的自己寫 Training Stack、實作 Data Pipeline 等，

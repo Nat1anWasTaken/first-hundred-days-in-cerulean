@@ -7,54 +7,83 @@ hideInToc: true
 <QuestionMap current="source" />
 
 <!--
-前面我們看到，向量的長度和方向都會影響模型能不能用上中文。到目前為止，我們用的都是自己訓練的 Embedding。如果直接借用現成模型的 Embedding，**讀中文和選中文字的表現會怎麼變？**
+前面全程用的這張 Embedding 表，都是是我自己先用 **24B tokens** 練了一個多語模型才拿到的。那能不能省下這一步，**直接借現成完整的的**？
 -->
 
 ---
 layout: default
 class: dense
-title: 直接借用 Qwen3-0.6B-Base 的 Embedding
+title: 直接借用 Qwen3 的 Embedding，模型也用得上嗎？
+clicks: 3
 ---
 
-# 直接借用 Qwen3-0.6B-Base 的 Embedding
+# 直接借用 Qwen3 的 Embedding，模型也用得上嗎？
 
-<div class="cols-40-60" style="align-items: center;">
-<div class="stack">
+<div class="cols-40-60 borrowed-result">
 
-<div class="panel">
+<BorrowedTableDiagram :step="$clicks" />
 
-<h2>重練變體：借用 Qwen3 表</h2>
-
-- 直接凍結開源 **Qwen3-0.6B-Base** 的 Embedding（不自訓多語模型）
-- 接上隨機初始化的 300M Transformer，用相同**四語 20B** 重練
+<ChartBorrowedResults :step="$clicks" />
 
 </div>
 
-<div v-click="2">
-
-- 讀中文猜英文幾乎追平自訓表（0.890 vs. 0.857）
-- 中文詞內選字落後 <strong class="delta-bad">+0.771</strong> BPB；兩邊 **Shuffle** 後仍差近 0.7 → 問題在整群向量的整體位置
-
-</div>
-
-</div>
-<div v-click="1">
-
-<ChartP4Qwen />
-
-</div>
-</div>
+<style>
+.dense .borrowed-result {
+  align-items: center;
+  margin: auto 0;
+}
+</style>
 
 <!--
-- 動機：前面為了拿到這張多語表，得先自己從頭練一個 24B 多語模型；能不能直接借現成開源模型的 Embedding？
-- 介紹重練變體 **Qwen3**：
-  - 直接取出開源 `Qwen3-0.6B-Base` 的 Embedding 並凍結
-  - 接上隨機初始化 300M Transformer，用完全相同的四語 20B 從頭重練
-- [click] 揭露上下兩張圖：
-  - 上圖（zh→en）：幾乎追平自訓表（0.890 vs. 0.857）
-  - 下圖（中文詞內選字）：落後 +0.771 BPB（4.389 vs. 3.618）
-- [click] Shuffle 診斷（菱形）：兩邊都打亂配對後仍差約 0.7（4.936 vs. 4.242）
-  - 洗牌只換配對、不動整群點雲位置 → 落差來自整群中文向量的整體偏移，不是配對品質
+我們回到 Frozen，一樣看**原文幫助**和**洗牌代價**。
+
+[click] 這次我借用 **Qwen3-0.6B-Base** 的 Embedding，一樣凍結，接上新的 300M Transformer，用同樣的四語 20B tokens 從頭練。這兩項能接近 Frozen 嗎？
+
+[click] 讀中文的時候，原文幫助是 **0.238**。
+
+[click] 選中文字時，洗牌代價是 **0.547**。兩項都很接近 Frozen，借來的表確實用得上。那它**選得準嗎**？
+
+備查（不用念）｜Qwen3 的表是 151936 × 1024，沒有 Fake-French 的額外列，所以這組只看中文。換了表之後，超參數的乘數也另外校準過，所以這組和 Frozen 不只差在 Embedding 的來源，是另一次獨立訓練。原始分數：英文預測 無關中文 1.128 → 正確原文 0.890（Frozen 1.128 → 0.857）；中文候選內選字 4.389 → 洗牌後約 4.936（Frozen 3.618 → 約 4.242）。seed 42。
+-->
+
+---
+layout: default
+class: dense
+title: 為什麼借來的 Embedding 選字比較差？
+clicks: 4
+---
+
+# 為什麼借來的 Embedding 選字比較差？
+
+<div class="cols-40-60 borrowed-gap">
+
+<ShuffleCloudDiagram :step="$clicks" />
+
+<ChartChoiceGap variant="shuffle" :step="$clicks" />
+
+</div>
+
+<style>
+.dense .borrowed-gap {
+  align-items: center;
+  margin: auto 0;
+}
+</style>
+
+<!--
+回到中文候選裡的選字誤差，越低越好。Frozen 是 **3.618**。
+
+[click] Qwen3 是 **4.389**，多了 **0.771**。如果差距主要來自原本的配對，兩邊都打亂後應該會接近很多。
+
+[click] 一樣我們做 Shuffle
+
+[click] 結果還差約 **0.694**，原本的差距有**九成還在**。
+
+[click] 那洗牌的時候，我們還漏了什麼？
+
+其實，**整群向量都還在原來的位置**。
+
+備查（不用念）｜0.694 ÷ 0.771 ≈ 0.90。洗牌後的兩個值都由差值推算，所以標「約」。Shuffle 只在評測時做，不重練。圖中點的位置只是示意。seed 42。
 -->
 
 ---

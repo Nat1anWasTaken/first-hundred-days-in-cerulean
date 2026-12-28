@@ -8,17 +8,22 @@ import { CENTER } from '../../stage/layout'
 import SceneStage from '../../stage/SceneStage.vue'
 import ResearchQuestion from '../shared/ResearchQuestion.vue'
 import AnswerChart from './AnswerChart.vue'
+import KeyDiscoveries from './KeyDiscoveries.vue'
 import QuestionField from './QuestionField.vue'
 
 /**
- * End of the talk: the answer to the first question, then the camera pulls back
- * from the four finished parts until they are lost among all the open questions.
+ * End of the talk: the answer to the first question, the key discoveries,
+ * then the camera pulls back from the four finished parts until they are lost among all the open questions.
  */
 const STEPS = [
   'filmstrip', // prelude: last picture of EnglishAfterCenteringScene
   'question',
   'answer',
   'shuffled',
+  'recap-1',
+  'recap-2',
+  'recap-3',
+  'recap-4',
   'four-parts',
   'many-questions',
   'q-and-a',
@@ -28,6 +33,8 @@ const props = defineProps<SceneRange>()
 const scene = useScene(STEPS, props)
 
 const questionY = scene.tween({ question: 262, answer: 72 })
+/** Number of key discoveries on the slide */
+const discoveries = scene.keyframes({ 'question': 0, 'recap-1': 1, 'recap-2': 2, 'recap-3': 3, 'recap-4': 4 })
 
 /** Size of the four pictures once everything is in view */
 const FILM_SCALE = 0.26
@@ -55,6 +62,11 @@ const scatter = scene.tween({ 'filmstrip': 0, 'q-and-a': 1 }, {
       <ResearchQuestion :y="questionY" :emphasis="scene.since('answer')" />
     </Fade>
     <AnswerChart :show="scene.within('answer', 'shuffled')" :shuffled="scene.since('shuffled')" />
+    <Fade :show="scene.within('recap-1', 'recap-4')" :delay="scene.at('recap-1') ? 300 : 0">
+      <KeyDiscoveries
+        :shown="discoveries"
+      />
+    </Fade>
 
     <g class="camera" :transform="zoomAround(zoom)">
       <Fade :show="scene.at('filmstrip', 'four-parts', 'many-questions')" :delay="scene.at('four-parts') ? 300 : 0">

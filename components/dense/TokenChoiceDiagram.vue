@@ -1,11 +1,15 @@
 <script setup lang="ts">
 /**
- * The error of the next token in two steps: how much probability the language
- * gets, then how much of that the right word gets. Illustration, not measured.
+ * The error of the next token in two parts: how much probability goes to
+ * Chinese, then how much of that the right word gets. Shares are illustrative.
+ *
+ * Steps: 0 the sentence only, 1 the share of each language, 2 Chinese opened up.
  */
-const BAND = { x: 72, width: 398, height: 28 }
-const LANGUAGE_Y = 34
-const WORD_Y = 108
+defineProps<{ step: number }>()
+
+const BAND = { x: 196, width: 640, height: 46 }
+const LANGUAGE_Y = 112
+const WORD_Y = 262
 
 const LANGUAGES = [
   { label: 'en', share: 0.26, color: 'var(--lang-en)' },
@@ -32,34 +36,79 @@ function placed<T extends { share: number }>(items: T[]) {
 }
 
 const BANDS = [
-  { title: '選語言', y: LANGUAGE_Y, segments: placed<(typeof LANGUAGES)[number]>(LANGUAGES) },
-  { title: '詞內選字', y: WORD_Y, segments: placed<(typeof WORDS)[number]>(WORDS) },
+  { title: '分給中文', y: LANGUAGE_Y, reveal: 1, segments: placed<(typeof LANGUAGES)[number]>(LANGUAGES) },
+  { title: '中文候選內選字', y: WORD_Y, reveal: 2, segments: placed<(typeof WORDS)[number]>(WORDS) },
 ]
 
 /** The Chinese part of the first band opens up into the whole second band */
 const chinese = BANDS[0].segments.find(s => s.target)!
+const answer = BANDS[1].segments.find(s => s.target)!
 const right = BAND.x + BAND.width
-const funnel = `M${chinese.x + 1} ${LANGUAGE_Y + BAND.height}H${right - 1}V${WORD_Y}H${BAND.x + 1}Z`
+const funnel = `M${chinese.x + 1} ${LANGUAGE_Y + BAND.height}H${right - 1}L${right - 1} ${WORD_Y}H${BAND.x + 1}Z`
 </script>
 
 <template>
-  <svg class="dense-svg" viewBox="0 0 470 146" role="img" aria-label="猜下一個詞「弟弟」：先看中文分到多少機率，再看中文裡「弟弟」佔多少">
-    <text :x="BAND.x" y="17">姐姐把書借給<tspan class="strong" dx="4" :style="{ fill: 'var(--lang-zh-dark)' }">＿＿</tspan></text>
+  <svg class="dense-svg token-choice" viewBox="0 0 884 352" role="img" aria-label="猜下一個詞「弟弟」：先看中文分到多少機率，再看中文候選裡「弟弟」佔多少">
+    <text class="sentence middle" x="442" y="44">姐姐把書借給<tspan class="blank" dx="6">＿＿</tspan></text>
 
-    <path :d="funnel" fill="var(--google-blue-soft)" opacity="0.6" />
+    <Fade :show="step >= 2">
+      <path :d="funnel" fill="var(--google-blue-soft)" opacity="0.7" />
+    </Fade>
 
-    <g v-for="band in BANDS" :key="band.title">
-      <text class="strong" x="0" :y="band.y + BAND.height / 2 + 4.5">{{ band.title }}</text>
+    <Fade v-for="band in BANDS" :key="band.title" :show="step >= band.reveal">
+      <text class="band-title" x="0" :y="band.y + BAND.height / 2 + 7">{{ band.title }}</text>
       <g v-for="segment in band.segments" :key="segment.label">
-        <rect :x="segment.x + 1" :y="band.y" :width="segment.width - 2" :height="BAND.height" rx="3" :fill="segment.color" />
+        <rect :x="segment.x + 1" :y="band.y" :width="segment.width - 2" :height="BAND.height" rx="4" :fill="segment.color" />
         <text
           class="middle"
           :class="{ strong: segment.target }"
           :x="segment.x + segment.width / 2"
-          :y="band.y + BAND.height / 2 + 4.5"
+          :y="band.y + BAND.height / 2 + 7"
           :style="{ fill: segment.darkText ? 'var(--google-ink)' : 'white' }"
         >{{ segment.label }}</text>
       </g>
-    </g>
+    </Fade>
+
+    <Fade :show="step >= 1">
+      <text class="note muted end" :x="right" :y="LANGUAGE_Y - 14">比例示意</text>
+    </Fade>
+    <Fade :show="step >= 2">
+      <path
+        :d="`M${answer.x + 2} ${WORD_Y + BAND.height + 10}V${WORD_Y + BAND.height + 18}H${answer.x + answer.width - 2}V${WORD_Y + BAND.height + 10}`"
+        fill="none"
+        stroke="var(--lang-zh-dark)"
+        stroke-width="2"
+      />
+      <text class="answer middle" :x="answer.x + answer.width / 2" :y="WORD_Y + BAND.height + 44">正確答案佔的比例</text>
+    </Fade>
   </svg>
 </template>
+
+<style scoped>
+.token-choice text {
+  font-size: 20px;
+}
+
+.token-choice .sentence {
+  font-size: 32px;
+}
+
+.token-choice .blank {
+  fill: var(--lang-zh-dark);
+  font-weight: 600;
+}
+
+.token-choice .band-title {
+  font-weight: 600;
+}
+
+.token-choice .note {
+  font-size: 14px;
+}
+
+.token-choice .answer {
+  fill: var(--lang-zh-dark);
+  font-size: 18px;
+  font-weight: 600;
+}
+</style>

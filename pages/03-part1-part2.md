@@ -83,41 +83,50 @@ hideInToc: true
 ---
 layout: default
 class: dense
-title: 猜中文時，只評選字
+title: 怎麼評估模型選中文字的能力？
+clicks: 2
 ---
 
-# 猜中文時，只評選字
+# 怎麼評估模型選中文字的能力？
 
 <div class="token-choice">
 
-<TokenChoiceDiagram />
+<TokenChoiceDiagram :step="$clicks" />
 
-<div class="formula">
+<div class="formula" v-click="2">
 
-$$-\log P(y \mid x) = \underbrace{-\log P(y \in V_{\text{lang}} \mid x)}_{\text{選語言}} + \underbrace{-\log P(y \mid y \in V_{\text{lang}}, x)}_{\text{詞內選字（只評這項，BPB ↓）}}$$
+$$-\log P(\text{弟弟} \mid x) = \underbrace{-\log P(\text{中文} \mid x)}_{\text{分給中文}} + \underbrace{-\log P(\text{弟弟} \mid \text{中文}, x)}_{\text{中文候選內選字（只評這項，BPB ↓）}}$$
 
 </div>
 </div>
 
 <style>
 .token-choice {
-  width: 720px;
-  margin: auto;
+  margin: auto 0;
 }
 
 .slidev-layout.dense .token-choice .formula {
-  margin-top: 1.5rem;
+  margin-top: 1.25rem;
 }
 </style>
 
 <!--
-那要怎麼評它選字選得好不好？譬如看到「姐姐把書借給」，下一個詞要猜「弟弟」，模型其實要做對兩件事。
+那我們一樣拿剛剛的「姐姐把書借給弟弟」這句話來看。這次我們**不做翻譯**，改成後面的「弟弟」拿掉，
+讓模型**看著中文預測下一個詞**。
 
-第一個是**選語言**，它要先知道這裡該接中文。第二個是**選字**，在所有中文候選裡面，它要挑到「弟弟」，而不是「妹妹」或「雨」。
+不過這裡有一個問題，我們的 Transformer **從頭到尾都沒有看過中文**，所以它有可能根本就**不覺得，自己接下來應該要輸出中文**。
 
-我現在想知道的是它**選不選得對字**，所以接下來只看後面這一項，也就是只在中文候選裡面比，一樣用 BPB，越低越好。
+[click] 所以我們可以把模型預測「弟弟」的機率拆成兩個部分。第一個是，模型把多少機率分給了中文。
 
-備查（不用念）｜圖上的比例僅示意。猜中「弟弟」的機率 = 分給中文的機率 × 中文候選內選「弟弟」的機率，取 log 後拆成兩項相加。
+[click] 第二個是，在它分給中文的這些機率裡面，又有多少分給了正確答案「弟弟」。
+
+我們想知道的是，如果我們已經知道**下一個詞一定是中文**，那在所有中文候選裡面，它有沒有辦法**選到正確的那個詞**？
+
+所以評分的時候，我們**只看第二個部分**。
+
+剛剛的「弟弟」只是一個例子，實際上我們會把**整份中文測試資料**都拿來算，一樣用 BPB，越低越好。
+
+備查（不用念）｜圖上的比例只是示意。評分時把模型分給中文候選的機率重新正規化成總和為 1，再看正確答案佔多少，並沒有額外給模型任何提示。猜中「弟弟」的機率 = 分給中文的機率 × 中文候選內選「弟弟」的機率，取 log 後拆成兩項相加。
 -->
 
 ---

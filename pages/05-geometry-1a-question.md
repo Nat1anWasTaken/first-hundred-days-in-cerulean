@@ -101,7 +101,7 @@ title: 輸出端的「書」
 <SoftmaxScene from="never-read" to="never-answer" />
 
 <!--
-訓練資料裡沒有中文，所以左邊這個「書」，Transformer 一次都沒讀到。[click] 可是右邊還有一個「書」。模型要預測下一個 token 的時候，會拿 Transformer 的輸出跟表裡每一列做內積，每個 token 都拿到一個分數。
+前面我們把不想給模型看的語言都去掉了，所以左邊這個「書」，它一次都不會讀到。[click] 但在這裡還有個問題，就是右邊也有一個「書」。模型要預測下一個 token 的時候，會拿 Transformer 的輸出跟表裡每一列做內積，每個 token 都拿到一個分數。
 
 [click] 這些分數再經過 softmax，變成機率，全部加起來剛好是 1。所以表裡每個 token，每一步都在分同一份機率。
 

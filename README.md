@@ -55,10 +55,12 @@ One scene can span several slides. A slide entered from its neighbour starts in 
 
 ### Common edits
 
-- **Change a number:** `data/geometry.ts` (November), `data/labs.ts` (October), `data/attention.ts` (September), `data/priorWork.ts` (the paper on slide 17). `about()` adds 「約」. Model sizes, token amounts and sample counts: `data/experiments.ts`.
+- **Change a number:** `data/geometry.ts` (November), `data/labs.ts` (October, with the day of every score), `data/attention.ts` (September), `data/priorWork.ts` (the paper on slide 21). `about()` adds 「約」. Model sizes, token amounts and sample counts: `data/experiments.ts`.
 - **Change what a click does:** move the step name in the scene's `keyframes`, or change `from` / `to` in `pages/`.
 - **Split or join slides:** give the same scene two ranges on two slides, or one longer range on one slide. Then check that the notes have one `[click]` per click.
 - **Change the pace:** `composables/motion.ts` holds the default durations (`fade`, `base`, `move`, `slow`), in CSS available as `--motion-fade` and `--motion-move`. Timings that belong to one moment, such as `beats` and delays, are in the scene; the pace of the prompt cursor is in `components/scenes/shared/promptScan.ts`.
+- **Change the time line of the agenda:** `data/journey.ts`, one entry per event. Entries with `lab: true` stay lit at the end.
+- **Change the map of the three labs and the midterm:** captions in `components/scenes/labs/LabStrip.vue`. It and the filmstrip share `components/stage/PictureStrip.vue`, which takes any number of cells and is empty with `:done="0"`.
 - **Change the question below a filmstrip picture:** `FILM_QUESTIONS` in `components/geometry/filmstrip.ts`.
 - **Change a colour:** `styles/stage.css`. Chinese is blue, English green, Spanish yellow, German red, Russian grey, Fake-French purple, everywhere.
 
@@ -67,7 +69,7 @@ One scene can span several slides. A slide entered from its neighbour starts in 
 - UnoCSS attribute mode is off (`uno.config.ts`), because it reads SVG attributes such as `font-size="50"` as utility classes. Class names work as usual.
 - Never set `clicks:` in a slide's frontmatter; scenes register their own.
 - Positions marked 示意 are drawings, not measurements.
-- The talk stops on slide 83, Q&A: `lastOfTalk: true` in its frontmatter makes `setup/shortcuts.ts` ignore "next" there. The `v` key (or `/vectors`) opens the Q&A backup behind it.
+- The talk stops on slide 87, Q&A: `lastOfTalk: true` in its frontmatter makes `setup/shortcuts.ts` ignore "next" there. The `v` key (or `/vectors`) opens the Q&A backup behind it.
 - Presenter notes are part of the web build. Use `pnpm build --without-notes` to publish without them.
 
 ## CI

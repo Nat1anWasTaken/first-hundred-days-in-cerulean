@@ -2,18 +2,20 @@
 import type { SceneRange } from '../../../composables/useScene'
 import { computed } from 'vue'
 import { useScene } from '../../../composables/useScene'
+import { LANGUAGE_SHARES } from '../../../data/languageShare'
 import Filmstrip from '../../geometry/Filmstrip.vue'
 import Fade from '../../stage/Fade.vue'
 import { CENTER } from '../../stage/layout'
 import SceneStage from '../../stage/SceneStage.vue'
 import ResearchQuestion from '../shared/ResearchQuestion.vue'
 import AnswerChart from './AnswerChart.vue'
+import ChineseShareChart from './ChineseShareChart.vue'
 import KeyDiscoveries from './KeyDiscoveries.vue'
 import QuestionField from './QuestionField.vue'
 
 /**
  * End of the talk: the answer to the first question, the key discoveries,
- * then the camera pulls back from the four finished parts until they are lost among all the open questions.
+ * how little Chinese there is in training data and what to do about it, then the camera pulls back from the four finished parts until they are lost among all the open questions.
  */
 const STEPS = [
   'filmstrip', // prelude: last picture of EnglishAfterCenteringScene
@@ -24,6 +26,10 @@ const STEPS = [
   'recap-2',
   'recap-3',
   'recap-4',
+  'share-web',
+  'share-models',
+  'share-zoom',
+  'direction',
   'four-parts',
   'many-questions',
   'q-and-a',
@@ -35,6 +41,9 @@ const scene = useScene(STEPS, props)
 const questionY = scene.tween({ question: 262, answer: 72 })
 /** Number of key discoveries on the slide */
 const discoveries = scene.keyframes({ 'question': 0, 'recap-1': 1, 'recap-2': 2, 'recap-3': 3, 'recap-4': 4 })
+/** Rows of the Chinese share chart, and the right end of its scale in percent */
+const shares = scene.keyframes({ 'question': 0, 'share-web': 1, 'share-models': LANGUAGE_SHARES.length })
+const shareScale = scene.tween({ 'question': 100, 'share-zoom': 5 }, { duration: 1600 })
 
 /** Size of the four pictures once everything is in view */
 const FILM_SCALE = 0.26
@@ -67,6 +76,13 @@ const scatter = scene.tween({ 'filmstrip': 0, 'q-and-a': 1 }, {
         :shown="discoveries"
       />
     </Fade>
+    <Fade :show="scene.within('share-web', 'direction')" :delay="scene.at('share-web') ? 300 : 0">
+      <ChineseShareChart :shown="shares" :scale-max="shareScale" />
+      <Fade :show="scene.at('direction')" :delay="300" :dy="12">
+        <text class="t-heading middle" :x="CENTER.x" y="482">中文資料這麼少，</text>
+        <text class="t-heading middle" :x="CENTER.x" y="516">怎麼用<tspan class="direction">資料多的語言</tspan>，把中文做得更好？</text>
+      </Fade>
+    </Fade>
 
     <g class="camera" :transform="zoomAround(zoom)">
       <Fade :show="scene.at('filmstrip', 'four-parts', 'many-questions')" :delay="scene.at('four-parts') ? 300 : 0">
@@ -87,6 +103,10 @@ const scatter = scene.tween({ 'filmstrip': 0, 'q-and-a': 1 }, {
 </template>
 
 <style scoped>
+.stage-root svg .direction {
+  fill: var(--lang-zh-dark);
+}
+
 /* Otherwise the browser lays out every text again for each frame of the zoom */
 .camera {
   text-rendering: geometricPrecision;

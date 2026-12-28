@@ -1,21 +1,19 @@
 <script setup lang="ts">
 import type { LanguageShare } from '../../data/languageShare'
-import { LANGUAGE_SHARES } from '../../data/languageShare'
+import { formatShare, LANGUAGE_SHARES } from '../../data/languageShare'
 
 /**
  * Share of Chinese on the web against the training data of English-centric
  * models. The web comes first, then the models from most to least Chinese.
  * Solid bars are measured or published, light ones inferred or estimated.
  */
-const DOMAIN_MAX = 4.8
-const TICKS = [0, 1, 2, 3, 4]
+const DOMAIN_MAX = 5
+const TICKS = [0, 1, 2, 3, 4, 5]
 const BAR = { x: 126, width: 340, height: 14 }
 const TOP = 52
 const ROW_GAP = 28
 
-const web = LANGUAGE_SHARES.filter(row => row.id === 'web')
-const models = LANGUAGE_SHARES.filter(row => row.id !== 'web').sort((a, b) => b.zh - a.zh)
-const rows = [...web, ...models].map((row, i) => ({ ...row, y: TOP + i * ROW_GAP }))
+const rows = LANGUAGE_SHARES.map((row, i) => ({ ...row, y: TOP + i * ROW_GAP }))
 const BOTTOM = rows[rows.length - 1].y + ROW_GAP / 2
 
 const xOf = (share: number) => BAR.x + (share / DOMAIN_MAX) * BAR.width
@@ -26,17 +24,10 @@ function fill(row: LanguageShare) {
     return 'var(--lang-zh)'
   return isSolid(row) ? 'var(--lang-zh-dark)' : '#aecbfa'
 }
-
-function label(row: LanguageShare) {
-  if (row.zh < 0.05)
-    return '<0.05%'
-  const digits = row.source === 'published' ? 2 : 1
-  return `${row.source === 'estimate' ? '~' : ''}${row.zh.toFixed(digits)}%`
-}
 </script>
 
 <template>
-  <svg class="dense-svg" viewBox="0 0 520 300" role="img" aria-label="中文在網路上約佔 4.4%，在英語為主的模型訓練資料裡大多低於 1%">
+  <svg class="dense-svg" viewBox="0 0 520 300" role="img" aria-label="Common Crawl 中文網頁佔 4.4%，Llama 2 預訓練資料中文佔 0.13%，其他各列均為推估">
     <g class="small muted">
       <rect :x="BAR.x" y="10" width="10" height="10" fill="var(--lang-zh-dark)" />
       <text :x="BAR.x + 15" y="19">實測／公開</text>
@@ -52,7 +43,7 @@ function label(row: LanguageShare) {
     <g v-for="row in rows" :key="row.id" :transform="`translate(0 ${row.y})`">
       <text class="end" :class="{ strong: row.id === 'web' }" :x="BAR.x - 10" y="4.5">{{ row.id === 'web' ? 'Common Crawl' : row.name }}</text>
       <rect :x="BAR.x" :y="-BAR.height / 2" :width="Math.max(xOf(row.zh) - BAR.x, 1.5)" :height="BAR.height" :fill="fill(row)" />
-      <text class="value" :class="{ strong: row.id === 'web' }" :x="xOf(row.zh) + 6" y="4.5">{{ label(row) }}</text>
+      <text class="value" :class="{ strong: row.id === 'web' }" :x="xOf(row.zh) + 6" y="4.5">{{ formatShare(row) }}</text>
     </g>
   </svg>
 </template>

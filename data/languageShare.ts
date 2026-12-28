@@ -31,13 +31,23 @@ const LLAMA2_ZH = 0.13
 const ZH_AMONG_NON_ENGLISH = LLAMA2_ZH / (100 - 89.70 - 8.38)
 const LLAMA4_MULTILINGUAL = 10 * 0.08 * 15 / 40 * 100
 
+/** Both views start with Common Crawl, then show models by descending Chinese share. */
 export const LANGUAGE_SHARES: LanguageShare[] = [
   { id: 'web', name: '網路上', note: 'Common Crawl', zh: 4.4242, source: 'measured' },
-  { id: 'llama2', name: 'Llama 2', note: '2023 · 公開', zh: LLAMA2_ZH, source: 'published' },
-  { id: 'gpt4', name: 'GPT-4', note: '2023 · 推測', zh: 0, source: 'tokenizer' },
-  { id: 'claude', name: 'Claude 2', note: '2023 · 推測', zh: 0.1, source: 'tokenizer' },
-  { id: 'gemini', name: 'Gemini', note: '2023 · 推測', zh: 0.1, source: 'tokenizer' },
+  { id: 'llama4', name: 'Llama 4', note: '2025 · 推測', zh: LLAMA4_MULTILINGUAL * ZH_AMONG_NON_ENGLISH, source: 'estimate' },
   { id: 'gpt5', name: 'GPT-4o、GPT-5', note: '2024–25 · 推測', zh: 0.8, source: 'tokenizer' },
   { id: 'llama3', name: 'Llama 3', note: '2024 · 推測', zh: 0.3, source: 'tokenizer' },
-  { id: 'llama4', name: 'Llama 4', note: '2025 · 推測', zh: LLAMA4_MULTILINGUAL * ZH_AMONG_NON_ENGLISH, source: 'estimate' },
+  { id: 'llama2', name: 'Llama 2', note: '2023 · 公開', zh: LLAMA2_ZH, source: 'published' },
+  { id: 'claude', name: 'Claude 2', note: '2023 · 推測', zh: 0.1, source: 'tokenizer' },
+  { id: 'gemini', name: 'Gemini', note: '2023 · 推測', zh: 0.1, source: 'tokenizer' },
+  { id: 'gpt4', name: 'GPT-4', note: '2023 · 推測', zh: 0, source: 'tokenizer' },
 ]
+
+/** A reported 0.0% was rounded to one decimal place. */
+export function formatShare(row: LanguageShare) {
+  if (row.zh < 0.05)
+    return '<0.05%'
+  const digits = row.source === 'published' ? 2 : 1
+  const prefix = row.source === 'estimate' ? '約 ' : ''
+  return `${prefix}${row.zh.toFixed(digits)}%`
+}

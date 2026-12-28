@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import type { LanguageShare } from '../../../data/languageShare'
-import { LANGUAGE_SHARES } from '../../../data/languageShare'
+import { formatShare, LANGUAGE_SHARES } from '../../../data/languageShare'
 import Fade from '../../stage/Fade.vue'
 import { MARGIN } from '../../stage/layout'
 
@@ -23,13 +22,6 @@ const BOTTOM = rowY(LANGUAGE_SHARES.length - 1) + 20
 
 const barWidth = (share: number) => Math.min(share / props.scaleMax, 1) * BAR.width
 
-function formatShare(row: LanguageShare) {
-  if (row.zh < 0.05)
-    return '≈ 0%'
-  const text = `${row.zh < 1 ? row.zh.toFixed(row.source === 'tokenizer' ? 1 : 2) : row.zh.toFixed(1)}%`
-  return ['tokenizer', 'estimate'].includes(row.source) ? `約 ${text}` : text
-}
-
 const TICKS = [0, 0.2, 0.4, 0.6, 0.8, 1]
 const tickLabel = (t: number) => `${Math.round(t * props.scaleMax)}%`
 /** Tick labels only while the scale rests at one of its two ends */
@@ -44,9 +36,9 @@ const isResting = () => [100, 5].includes(props.scaleMax)
       </clipPath>
     </defs>
     <Fade :show="shown > 0">
-      <text class="t-label" :x="MARGIN" y="62">中文佔訓練資料的比例</text>
+      <text class="t-label" :x="MARGIN" y="62">各資料來源的中文佔比</text>
       <text class="t-note" :x="BAR.x" y="62">
-        <tspan class="zh">■</tspan> 公開或實測　<tspan class="zh estimate">■</tspan> 推測，大多由 tokenizer 反推
+        <tspan class="zh">■</tspan> 公開或實測　<tspan class="zh estimate">■</tspan> 推估，多為 tokenizer 訓練資料
       </text>
       <g v-for="t in TICKS" :key="t">
         <line :x1="BAR.x + t * BAR.width" :x2="BAR.x + t * BAR.width" :y1="TOP - 22" :y2="BOTTOM" stroke="var(--stage-faint)" stroke-width="1.5" />

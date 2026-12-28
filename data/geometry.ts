@@ -44,6 +44,16 @@ export const english = {
   qwen: { unrelated: exact(1.128), correct: exact(0.890) },
 }
 
+/**
+ * Translation gain (unrelated − correct BPB) of the trainable, masked model.
+ * The research log records only its difference to `frozen`, not the two
+ * scores: A4c − A1 = −0.236 (A4c §6, seed 42,
+ * https://app.notion.com/p/4204aa3c57658170998ec296754e9c02). With the 0.271
+ * of this talk, 0.271 − 0.236 ≈ 0.035; the unmasked 0.028 plus its +0.007
+ * (A4a) gives the same. A1's own summary has 0.270, hence 「約」.
+ */
+export const MASKED_TRANSLATION_GAIN = about(0.035)
+
 /** Same task with Fake-French source sentences, fixed multilingual embedding */
 export const englishFromFakeFrench = {
   original: { unrelated: exact(1.162), correct: exact(0.774) },

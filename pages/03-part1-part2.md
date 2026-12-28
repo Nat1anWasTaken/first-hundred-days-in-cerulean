@@ -323,50 +323,47 @@ hideInToc: true
 ---
 layout: default
 class: dense
-title: 保住對齊：把遮罩加回去
+title: 保住對齊，模型就會用嗎？
+clicks: 3
 ---
 
-# 保住對齊：把遮罩加回去
+# 保住對齊，模型就會用嗎？
 
-<div class="panel">
+<div class="cols-40-60 keep-result">
 
-- 同樣解凍 Embedding，只差在**訓練時加回遮罩**
-- 中文不再收負梯度，停在原位；只有四語向量會更新
+<KeepAlignmentDiagram />
 
-</div>
-
-<table style="font-size: 15px; margin-top: 1.25rem;">
-<thead>
-<tr><th>模型</th><th>遮罩</th><th class="num">BLI en→zh<br><span class="unit">P@1，越高越好</span></th><th class="num">BLI Fake-Fr<br><span class="unit">P@1，越高越好</span></th><th class="num">中文詞內選字，原配對 → Shuffle<br><span class="unit">BPB，越低越好</span></th></tr>
-</thead>
-<tbody>
-<tr><td><strong>Frozen</strong></td><td>有</td><td class="num">48.4%</td><td class="num">80.0%</td><td class="num">3.618 → 約 4.242（<strong class="delta-good">+0.624</strong>）</td></tr>
-<tr><td><strong>Unfrozen</strong></td><td>無</td><td class="num">1.2%</td><td class="num">0.0%</td><td class="num">約 3.753 → 約 3.753（+0.000）</td></tr>
-<tr v-click="1"><td><strong>Unfrozen</strong></td><td><strong>有</strong></td><td class="num hi">46.2%</td><td class="num hi">78.2%</td><td class="num hi">約 3.734 → 約 3.789（+0.055）</td></tr>
-</tbody>
-</table>
-
-<div class="mt-6">
-
-<div v-click="1">
-
-- 四語向量移動過，查詞命中率仍接近 Frozen
-
-</div>
-<div v-click="2">
-
-- **但洗牌只差 +0.055，模型幾乎沒在用原配對**
+<ChartAlignmentResults variant="keep" :step="$clicks" />
 
 </div>
 
-</div>
+<style>
+.dense .keep-result {
+  align-items: center;
+  margin: auto 0;
+}
+</style>
 
 <!--
-- 做法：跟上一組一樣解凍，只把遮罩加回去 → 「書」留在原位，`book` 還是會動
-- [click] 揭露有遮罩的 **Unfrozen**：
-  - BLI 保住了（en→zh 46.2%、Fake-Fr 78.2%），跟 Frozen 很接近
-- [click] 反差重點：可是中文 Shuffle 只差 **+0.055**（3.734 → 3.789），Frozen 是 +0.624 → **查得到，模型卻幾乎沒在用！BLI 漏看了什麼？**
-- 後面講的 `Unfrozen` 都是有遮罩的這一組
+所以我們再訓練了一個新的模型，跟剛剛一樣把 Embedding 解凍，唯一的差別是，這次我們把 Softmax 遮罩加回去。
+
+遮罩加回去之後，中文又**不在預測候選裡**了，所以模型不會再去壓低「書」的分數，**「書」的向量就會留在原本的位置**。
+
+不過 Embedding 還是解凍的，所以 **book 這些訓練語言的向量，還是會跟著訓練更新**。
+
+那在 book 會動、「書」不動的情況下，我們還查得到翻譯嗎？
+
+[click] 一樣用英文查中文，**解凍有遮罩**的模型有 **46.2%** 查得到詞典翻譯，跟 Frozen 的 **48.4%** 非常接近。所以從查詞來看，**對齊大致保住了**。
+
+那如果這樣的對齊就足夠了，我們應該會預期，接下來的**原文幫助**和**洗牌代價**，也都會**跟 Frozen 差不多**。
+
+[click] 我們先看讀中文。解凍有遮罩的原文幫助只剩**大約 0.035** BPB，離 Frozen 的 **0.271** 很遠，反而**接近沒有加遮罩時的 0.028**。
+
+[click] 再看選中文字。洗牌之後，誤差只多了 **0.055**，而 Frozen 是 **0.624**。沒有加遮罩的時候，大約是 0。
+
+把遮罩加回去之後，**查詞的命中率已經接近 Frozen** 了。可是如果我們去看 Transformer 實際上的行為，不管是讀中文還是選中文字，**跟沒有加遮罩的時候都差不多**。那我們在查詞的時候，**到底漏看了什麼？**
+
+備查（不用念）｜後面講的 Unfrozen，指的都是解凍有遮罩的模型。設定和無遮罩的模型相同（同一張 Multilingual 表起點、解凍、300M、四語 20B、seed 42），只差訓練時加回遮罩，中文列訓練前後逐位元不變。原始中文選字（中文候選內）：解凍有遮罩約 3.734 → 洗牌後約 3.789（+0.055）；Frozen 3.618 → 約 4.242（+0.624）；無遮罩約 3.753 → 約 3.753。seed 43：解凍有遮罩約 3.709 → 約 3.851（+0.142），Frozen 約 3.597 → 約 4.285（+0.688），方向一致。Fake-French：BLI 解凍有遮罩 78.2%（Frozen 80.0%、無遮罩 0.0%）；選字解凍有遮罩約 3.945 → 約 4.098（+0.153），Frozen 3.061 → 約 4.543（+1.482）。原文幫助約 0.035 是推算：研究紀錄 A4c §6 只記了和 Frozen 的差 −0.236（seed 42），沒有兩端 BPB；按簡報的 0.271 − 0.236 ≈ 0.035，另由無遮罩 0.028 + 0.007 也得到約 0.035；A1 摘要記 0.270，所以標「約」。洗牌代價小，但不是 0，不能說模型完全沒用到原配對。BLI 仍是 CSLS。
 -->
 
 ---

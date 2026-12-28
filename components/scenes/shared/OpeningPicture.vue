@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { LanguageId } from '../../../data/languages'
 import { TRAINING } from '../../../data/experiments'
 import { FOUR_LANGUAGES } from '../../../data/languages'
+import { MODELS } from '../../../data/models'
 import ModelFigure from '../../geometry/ModelFigure.vue'
 import BrokenAlignmentPicture from './BrokenAlignmentPicture.vue'
 
@@ -10,8 +10,6 @@ import BrokenAlignmentPicture from './BrokenAlignmentPicture.vue'
  * following scene continues from.
  */
 defineProps<{ part: 2 | 3 | 4 }>()
-
-const MULTILINGUAL: LanguageId[] = [...FOUR_LANGUAGES, 'zh']
 </script>
 
 <template>
@@ -25,12 +23,15 @@ const MULTILINGUAL: LanguageId[] = [...FOUR_LANGUAGES, 'zh']
     :band-amount="TRAINING.amount"
     :band-languages="FOUR_LANGUAGES"
     :trained-on="FOUR_LANGUAGES"
+    :table-trained-on="MODELS.multilingual.languages"
   />
   <!-- ④ The multilingual model the embedding came from -->
   <ModelFigure
     v-else
     show-band
-    :band-languages="MULTILINGUAL"
-    :trained-on="MULTILINGUAL"
+    band-to-table
+    :band-languages="MODELS.multilingual.languages"
+    :trained-on="MODELS.multilingual.languages"
+    :table-trained-on="MODELS.multilingual.languages"
   />
 </template>

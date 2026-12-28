@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { MODELS } from '../../../data/models'
 import { FIGURE, ROW, rowCenter } from '../../geometry/modelFigure'
 import ModelFigure from '../../geometry/ModelFigure.vue'
 import Fade from '../../stage/Fade.vue'
@@ -27,7 +28,7 @@ const TABLE_RIGHT = FIGURE.table.x + FIGURE.table.width
 
 <template>
   <Fade :show="show">
-    <ModelFigure v-bind="MODEL" shu show-input :trained-on="['en', 'es', 'de', 'ru']" :show-output="showPredicting">
+    <ModelFigure v-bind="MODEL" shu show-input :trained-on="MODELS.masked.languages" :table-trained-on="MODELS.multilingual.languages" :show-output="showPredicting">
       <VectorArrow :x="READING_X" :y="ROW_Y" :length="longReading ? LENGTH.long : LENGTH.short" :angle="ARROWS.shuAngle" color="var(--lang-zh)" />
       <text class="caption middle" :x="(READING_X + FIGURE.table.x) / 2" :y="LABEL_Y">讀取</text>
       <Fade :show="showPredicting">

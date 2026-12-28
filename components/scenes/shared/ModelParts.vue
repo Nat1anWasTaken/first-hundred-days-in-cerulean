@@ -5,8 +5,10 @@ import { computed } from 'vue'
 import { DURATION } from '../../../composables/motion'
 import { useTween } from '../../../composables/useTween'
 import { TRAINING } from '../../../data/experiments'
+import { LOCKED_SHARE } from '../../../data/languages'
 import EmbeddingTable from '../../geometry/EmbeddingTable.vue'
 import LanguageBand from '../../geometry/LanguageBand.vue'
+import { FIGURE } from '../../geometry/modelFigure'
 import ModelFigure from '../../geometry/ModelFigure.vue'
 import PinMark from '../../geometry/PinMark.vue'
 import Fade from '../../stage/Fade.vue'
@@ -19,9 +21,14 @@ import Fade from '../../stage/Fade.vue'
 const props = withDefaults(defineProps<{
   layout: PartsLayout
   languages: LanguageId[]
+  /** What the table was trained on, as a band below it */
+  tableLanguages?: LanguageId[]
+  showTableBand?: boolean
   asSign?: boolean
   showTransformer?: boolean
   showBand?: boolean
+  /** Show Chinese as locked at the end of the band; never on the sign */
+  lockChinese?: boolean
   /** Milliseconds before the band appears */
   bandDelay?: number
   showAmount?: boolean
@@ -34,8 +41,11 @@ const props = withDefaults(defineProps<{
   tableColor?: string
   tableSeed?: number
 }>(), {
+  tableLanguages: () => [],
+  showTableBand: true,
   showTransformer: true,
   showBand: true,
+  lockChinese: true,
   showAmount: true,
   trained: true,
   pinned: true,
@@ -49,7 +59,14 @@ const MOVE = { duration: DURATION.move }
 
 const table = useTween(() => ({ ...props.layout.table }), MOVE)
 const band = useTween(() => ({ ...props.layout.band }), MOVE)
+const lockedShare = useTween(() => props.lockChinese && !props.asSign ? LOCKED_SHARE : 0, MOVE)
 const tableBox = computed(() => ({ x: table.value.x, y: table.value.y, width: table.value.width, height: table.value.height }))
+/** Shrinks and grows with the table */
+const tableBand = computed(() => {
+  const { x, y, width, height } = table.value
+  const scale = width / FIGURE.table.width
+  return { x, width, y: y + height + FIGURE.tableBand.gap * scale, height: FIGURE.tableBand.height * scale }
+})
 
 /** 1 = arrived on the sign; the parts vanish over the last bit of the way */
 const arrival = useTween(() => props.asSign ? 1 : 0, MOVE)
@@ -79,7 +96,7 @@ const amount = computed(() => props.bandSide === 'above'
       />
     </Fade>
     <Fade :show="showBand" :delay="bandDelay">
-      <LanguageBand v-bind="band" :languages="languages" />
+      <LanguageBand v-bind="band" :languages="languages" :locked-share="lockedShare" />
       <Fade :show="showAmount && !asSign" :duration="250">
         <text class="t-label muted" :class="{ middle: bandSide === 'below' }" v-bind="amount" dominant-baseline="central">{{ TRAINING.amount }}</text>
       </Fade>
@@ -88,6 +105,9 @@ const amount = computed(() => props.bandSide === 'above'
       <EmbeddingTable v-if="covered < 1" v-bind="tableBox" :color="tableColor" :seed="tableSeed" />
       <Fade :show="squareTable">
         <EmbeddingTable v-bind="tableBox" :rows="8" :columns="8" :color="tableColor" :seed="tableSeed" />
+      </Fade>
+      <Fade v-if="tableLanguages.length" :show="showTableBand && !asSign" :duration="250">
+        <LanguageBand v-bind="tableBand" :languages="tableLanguages" />
       </Fade>
       <Fade :show="pinned">
         <PinMark :x="table.x" :y="table.y" :size="table.pin" />

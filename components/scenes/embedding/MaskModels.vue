@@ -5,6 +5,7 @@ import { DURATION } from '../../../composables/motion'
 import { useTween } from '../../../composables/useTween'
 import { TRAINING } from '../../../data/experiments'
 import { FOUR_LANGUAGES } from '../../../data/languages'
+import { MODELS } from '../../../data/models'
 import { FIGURE, rowCenter, UNSEEN_ROWS } from '../../geometry/modelFigure'
 import ModelFigure from '../../geometry/ModelFigure.vue'
 import Fade from '../../stage/Fade.vue'
@@ -24,14 +25,13 @@ const props = withDefaults(defineProps<{
   sameVector?: boolean
 }>(), { show: true })
 
-const NAME_Y = 468
 /** An unseen row that is not 「書」 */
 const RAIN_ROW = UNSEEN_ROWS[1]
 
-/** The names travel with the figures */
+/** The names travel with the figures; the result layout leaves room for the scores */
 const centers = useTween(() => {
   const { left, right } = modelCenters(props.layout)
-  return [left, right]
+  return [left, right, props.layout === 'result' ? 474 : 482]
 }, { duration: DURATION.move })
 const placement = computed(() => MODELS_PLACEMENT[props.layout])
 const scale = useTween(() => placement.value.scale, { duration: DURATION.move })
@@ -69,6 +69,7 @@ const isSetup = computed(() => props.layout !== 'result' && !props.sameVector)
         :show-scores="isSetup"
         :masked-rows="model.masked ? UNSEEN_ROWS : []"
         :trained-on="FOUR_LANGUAGES"
+        :table-trained-on="MODELS.multilingual.languages"
         pinned
       >
         <Fade :show="sameVector">
@@ -86,7 +87,7 @@ const isSetup = computed(() => props.layout !== 'result' && !props.sameVector)
         </Fade>
       </ModelFigure>
       <Fade :show="showNames">
-        <text class="t-body middle" :x="model.center" :y="NAME_Y" style="font-weight: 500">{{ model.name }}</text>
+        <text class="t-body middle" :x="model.center" :y="centers[2]" style="font-weight: 500">{{ model.name }}</text>
       </Fade>
     </Fade>
 

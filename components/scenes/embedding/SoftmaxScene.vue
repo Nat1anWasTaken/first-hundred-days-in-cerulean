@@ -3,6 +3,7 @@ import type { SceneRange } from '../../../composables/useScene'
 import { useScene } from '../../../composables/useScene'
 import { TRAINING } from '../../../data/experiments'
 import { FOUR_LANGUAGES } from '../../../data/languages'
+import { MODELS } from '../../../data/models'
 import { FIGURE, ROW, rowCenter, UNSEEN_ROWS } from '../../geometry/modelFigure'
 import ModelFigure from '../../geometry/ModelFigure.vue'
 import Fade from '../../stage/Fade.vue'
@@ -83,6 +84,7 @@ const bookY = rowCenter(ROW.book)
         :gradient="isGradientShown() ? 'transformer' : 'none'"
         pinned
         :trained-on="FOUR_LANGUAGES"
+        :table-trained-on="MODELS.multilingual.languages"
         :show-band="scene.since('never-read') && bandArrived > 0"
         :band-languages="FOUR_LANGUAGES"
         :band-amount="TRAINING.amount"

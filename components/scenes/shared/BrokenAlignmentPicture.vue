@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { TRAINING } from '../../../data/experiments'
 import { FOUR_LANGUAGES } from '../../../data/languages'
+import { MODELS } from '../../../data/models'
 import ModelFigure from '../../geometry/ModelFigure.vue'
 import { FIGURE, ROW, rowCenter, UNSEEN_ROWS } from '../../geometry/modelFigure'
 import Fade from '../../stage/Fade.vue'
@@ -44,6 +45,7 @@ const VECTORS_BY_TABLE = { x: 690, y: 335 }
     :band-amount="TRAINING.amount"
     :band-languages="FOUR_LANGUAGES"
     :trained-on="trained ? FOUR_LANGUAGES : []"
+    :table-trained-on="MODELS.multilingual.languages"
     :pinned="pinned"
     :masked-rows="masked ? UNSEEN_ROWS : []"
     :gradient-row="masked ? ROW.book : ROW.shu"

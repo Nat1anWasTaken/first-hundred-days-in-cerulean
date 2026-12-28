@@ -4,7 +4,7 @@ import { computed } from 'vue'
 import { DURATION } from '../../composables/motion'
 import { useTween } from '../../composables/useTween'
 import { TRAINING } from '../../data/experiments'
-import { languageSegments } from '../../data/languages'
+import { languageSegments, lockedShareOf } from '../../data/languages'
 import EmbeddingTable from './EmbeddingTable.vue'
 import LanguageBand from './LanguageBand.vue'
 import { FIGURE, ROW, rowCenter } from './modelFigure'
@@ -37,6 +37,8 @@ const props = withDefaults(defineProps<{
   gradientRow?: number
   /** Languages the Transformer has read; empty = randomly initialised */
   trainedOn?: LanguageId[]
+  /** Languages the table was trained on, as a labelled band below it; empty = not shown */
+  tableTrainedOn?: LanguageId[]
   /** Solid outline for a finished model whose training languages are not listed */
   trained?: boolean
   size?: string
@@ -45,6 +47,8 @@ const props = withDefaults(defineProps<{
   bandLanguages?: LanguageId[]
   bandAmount?: string
   showBand?: boolean
+  /** The training data also reaches the table, not only the Transformer */
+  bandToTable?: boolean
   showTransformer?: boolean
   showTable?: boolean
   /** Amount of change in the trainable rows, 0–1 */
@@ -66,10 +70,12 @@ const props = withDefaults(defineProps<{
   gradient: 'none',
   gradientRow: ROW.shu,
   trainedOn: () => [],
+  tableTrainedOn: () => [],
   size: TRAINING.modelSize,
   pinned: false,
   bandLanguages: () => [],
   showBand: false,
+  bandToTable: false,
   showTransformer: true,
   showTable: true,
   drift: 0,
@@ -78,7 +84,7 @@ const props = withDefaults(defineProps<{
   tableSeed: 11,
 })
 
-const { band, transformer, table, readX, writeX, inputX, scoreX, scoreWidth, scoreLabelX } = FIGURE
+const { band, transformer, table, tableBand, tableLabel, readX, writeX, inputX, scoreX, scoreWidth, scoreLabelX } = FIGURE
 
 const placement = useTween(() => [props.x, props.y, props.scale], { duration: DURATION.move })
 const gradientY = useTween(() => rowCenter(props.gradientRow))
@@ -99,15 +105,22 @@ const shuY = rowCenter(ROW.shu)
 const transformerBottom = transformer.y + transformer.height
 const layers = [0, 1, 2, 3]
 
-const strip = computed(() => languageSegments(props.trainedOn, transformer.width - 40))
+/** Lines up with the band above, the locked part included */
+const STRIP_WIDTH = transformer.width - 40
+const lockedStrip = computed(() => STRIP_WIDTH * lockedShareOf(props.trainedOn))
+const strip = computed(() => languageSegments(props.trainedOn, STRIP_WIDTH - lockedStrip.value))
+
+/** From the band around the Transformer to the side of the table */
+const tableArm = `M${band.x - 8} ${band.y + band.height / 2}H${band.x - 38}V${table.y + table.height / 2}H${table.x - 10}m-8 -6l8 6l-8 6`
 </script>
 
 <template>
   <g :transform="`translate(${placement[0]} ${placement[1]}) scale(${placement[2]})`">
     <!-- Training data -->
     <g :style="fade(showBand)">
-      <LanguageBand v-if="bandLanguages.length" v-bind="band" :languages="bandLanguages" :amount="bandAmount" />
+      <LanguageBand v-if="bandLanguages.length" v-bind="band" :languages="bandLanguages" :locked-share="lockedShareOf(bandLanguages)" :amount="bandAmount" />
       <path :d="`M490 ${band.y + band.height + 6}V${transformer.y - 8}m-6 -8l6 8l6 -8`" fill="none" stroke="var(--google-gray)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      <path :d="tableArm" :style="fade(bandToTable)" fill="none" stroke="var(--google-gray)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
     </g>
 
     <!-- Transformer -->
@@ -133,6 +146,15 @@ const strip = computed(() => languageSegments(props.trainedOn, transformer.width
         height="7"
         :style="{ fill: segment.color }"
       />
+      <rect
+        v-if="lockedStrip"
+        :x="transformer.x + 20 + STRIP_WIDTH - lockedStrip"
+        :y="transformer.y + transformer.height - 18"
+        :width="lockedStrip"
+        height="7"
+        fill="var(--lang-zh)"
+        opacity="0.2"
+      />
       <text class="t-heading" :x="transformer.x + 20" :y="transformer.y + 36">Transformer</text>
       <text class="t-label muted end" :x="transformer.x + transformer.width - 20" :y="transformer.y + 35">{{ size }}</text>
     </g>
@@ -147,7 +169,16 @@ const strip = computed(() => languageSegments(props.trainedOn, transformer.width
         :drift="drift"
         :locked-rows="lockedRows"
       />
-      <text class="t-label muted middle" x="490" :y="table.y + table.height + 26">Embedding</text>
+      <LanguageBand
+        v-if="tableTrainedOn.length"
+        :x="table.x"
+        :y="table.y + table.height + tableBand.gap"
+        :width="table.width"
+        :height="tableBand.height"
+        :languages="tableTrainedOn"
+        :locked-share="lockedShareOf(tableTrainedOn)"
+      />
+      <text class="t-label muted middle" x="490" :y="table.y + table.height + (tableTrainedOn.length ? tableLabel.belowBand : tableLabel.plain)">Embedding</text>
       <g :style="fade(pinned)">
         <PinMark :x="table.x" :y="table.y" :size="32" />
       </g>

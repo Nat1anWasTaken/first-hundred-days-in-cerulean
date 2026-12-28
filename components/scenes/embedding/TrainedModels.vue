@@ -19,8 +19,8 @@ const props = withDefaults(defineProps<{
   trained?: boolean
 }>(), { show: true, tableKept: true, newTransformer: true, fed: true, trained: true })
 
-const NAME_Y = 468
-const NOTE_Y = 493
+const NAME_Y = 474
+const NOTE_Y = 499
 /** Keeps the token amount to the right of the second figure inside the margin */
 const SHIFT = -36
 const { y, scale } = MODELS_PLACEMENT.result
@@ -42,6 +42,8 @@ const captions = computed(() => [
       :y="y"
       :scale="scale"
       :trained-on="MODELS.multilingual.languages"
+      :table-trained-on="MODELS.multilingual.languages"
+      band-to-table
       :band-languages="MODELS.multilingual.languages"
       :band-amount="TRAINING.multilingualAmount"
       show-band
@@ -53,6 +55,7 @@ const captions = computed(() => [
         :scale="scale"
         :show-transformer="newTransformer"
         :trained-on="trained ? MODELS.frozen.languages : []"
+        :table-trained-on="MODELS.multilingual.languages"
         :band-languages="MODELS.frozen.languages"
         :band-amount="TRAINING.amount"
         :show-band="fed"

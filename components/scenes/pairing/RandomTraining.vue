@@ -29,6 +29,8 @@ const BRACKET = { x: RIGHT + 58, top: ROWS[0].y, bottom: ROWS[1].y }
     <text class="t-title" :x="MARGIN" :y="band.y + 23">{{ MODELS.random.name }}</text>
     <ModelFigure
       :trained-on="trained ? MODELS.random.languages : []"
+      :table-trained-on="trained ? MODELS.random.languages : []"
+      band-to-table
       :band-languages="MODELS.random.languages"
       :band-amount="TRAINING.amount"
       :show-band="fed"

@@ -16,6 +16,7 @@ export const FIGURE_ON_RIGHT = { x: 239, y: 55, scale: 0.8 }
 import { computed } from 'vue'
 import { TRAINING } from '../../../data/experiments'
 import { FOUR_LANGUAGES } from '../../../data/languages'
+import { MODELS } from '../../../data/models'
 import { PRIOR_WORK } from '../../../data/priorWork'
 import { FIGURE } from '../../geometry/modelFigure'
 import ModelFigure from '../../geometry/ModelFigure.vue'
@@ -70,6 +71,7 @@ const arrowLabels = {
         :show-scores="since('both-ends')"
         :show-transformer="isComplete"
         :trained-on="FOUR_LANGUAGES"
+        :table-trained-on="MODELS.multilingual.languages"
         :show-band="isComplete"
         :band-languages="FOUR_LANGUAGES"
         :band-amount="isBefore ? TRAINING.amount : undefined"

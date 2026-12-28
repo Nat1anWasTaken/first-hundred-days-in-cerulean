@@ -3,7 +3,7 @@ import type { FirstResultPoint } from '../shared/FirstResultChart.vue'
 import type { Source } from '../shared/PromptPair.vue'
 import { useScene } from '../../../composables/useScene'
 import { FLORES_LABEL } from '../../../data/geometry'
-import { FOUR_LANGUAGES } from '../../../data/languages'
+import { FOUR_LANGUAGES, LOCKED_SHARE } from '../../../data/languages'
 import { ENGLISH_WORDS } from '../../../data/prompts'
 import { CHART } from '../../charts/layout'
 import LanguageBand from '../../geometry/LanguageBand.vue'
@@ -63,7 +63,7 @@ const CLEARED = { x: CHART.x - 2, y: TRAINING.y - 34, width: CHART.width + 4, he
       <rect v-bind="CLEARED" fill="white" />
       <g :transform="`translate(${TRAINING.x} ${TRAINING.y})`">
         <path d="M-8 0H-34m8 -6l-8 6l8 6" fill="none" stroke="var(--google-gray)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-        <LanguageBand :y="-TRAINING.height / 2" :width="TRAINING.width" :height="TRAINING.height" :languages="FOUR_LANGUAGES" />
+        <LanguageBand :y="-TRAINING.height / 2" :width="TRAINING.width" :height="TRAINING.height" :languages="FOUR_LANGUAGES" :locked-share="LOCKED_SHARE" />
         <text class="t-label muted" :x="TRAINING.width + 16" dominant-baseline="central">訓練時遮掉未見 token</text>
       </g>
     </Fade>

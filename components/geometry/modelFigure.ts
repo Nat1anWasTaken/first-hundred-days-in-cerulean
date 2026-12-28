@@ -3,6 +3,10 @@ export const FIGURE = {
   band: { x: 330, y: 40, width: 320, height: 26 },
   transformer: { x: 330, y: 104, width: 320, height: 122 },
   table: { x: 330, y: 312, width: 320, height: 176, rows: 8, columns: 16 },
+  /** Languages the table was trained on, below it; `gap` = distance to the table */
+  tableBand: { gap: 6, height: 24 },
+  /** Baseline of the name below the table, without and with that band */
+  tableLabel: { plain: 26, belowBand: 50 },
   /** Vertical lines between table and Transformer */
   readX: 410,
   writeX: 570,

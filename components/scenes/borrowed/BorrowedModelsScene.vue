@@ -6,6 +6,7 @@ import { DURATION } from '../../../composables/motion'
 import { useScene } from '../../../composables/useScene'
 import { english } from '../../../data/geometry'
 import { FOUR_LANGUAGES } from '../../../data/languages'
+import { MODELS } from '../../../data/models'
 import { BOOK_INDEX } from '../../../data/prompts'
 import Filmstrip from '../../geometry/Filmstrip.vue'
 import { FIGURE } from '../../geometry/modelFigure'
@@ -45,14 +46,15 @@ const HEADING_Y = 62
 /** Scale and top offset of the complete models */
 const SOURCE = { scale: 0.9, y: 46 }
 const TABLE_Y = 88
-const TRANSFORMER_TOP = 296
-const BAND_Y = 446
+const TRANSFORMER_TOP = 322
+const BAND_Y = 470
 const ARROW_GAP = 8
 
 const { scale } = SOURCE
 const { transformer, band, table } = FIGURE
 const partWidth = table.width * scale
-const tableBottom = TABLE_Y + table.height * scale
+/** Below the languages of the left table; the right column keeps the same line */
+const tableBottom = TABLE_Y + (table.height + FIGURE.tableBand.gap + FIGURE.tableBand.height) * scale
 const transformerBottom = TRANSFORMER_TOP + transformer.height * scale
 
 const sourcePlace = (column: number) => column === 0 && !scene.since('own-model-aside')
@@ -81,6 +83,8 @@ function partsLayout(column: number): PartsLayout {
 
 const columns = computed(() => COMPARED.map((model, i) => ({
   ...model,
+  /** What the complete model was trained on; Qwen3 read other data than ours */
+  languages: model.id === 'own' ? MODELS.multilingual.languages : [],
   center: COLUMN_CENTER[i],
   rowY: ROW_Y[i],
   show: i === 0 || scene.since('qwen-arrives'),
@@ -121,8 +125,10 @@ const models = computed<ComparedModel[]>(() => [
                 :table-color="column.color"
                 :table-seed="column.tableSeed"
                 :show-band="column.id === 'own'"
-                :band-languages="column.id === 'own' ? [...FOUR_LANGUAGES, 'zh'] : []"
-                :trained-on="column.id === 'own' ? [...FOUR_LANGUAGES, 'zh'] : []"
+                :band-languages="column.languages"
+                :trained-on="column.languages"
+                :table-trained-on="column.languages"
+                :band-to-table="column.id === 'own'"
                 trained
               />
             </Fade>
@@ -144,6 +150,7 @@ const models = computed<ComparedModel[]>(() => [
             <ModelParts
               :layout="column.layout"
               :languages="FOUR_LANGUAGES"
+              :table-languages="column.languages"
               band-side="below"
               :as-sign="asSigns"
               :show-transformer="scene.since('new-transformers')"

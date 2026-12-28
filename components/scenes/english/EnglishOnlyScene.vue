@@ -6,6 +6,7 @@ import { DURATION } from '../../../composables/motion'
 import { useScene } from '../../../composables/useScene'
 import { english } from '../../../data/geometry'
 import { ENGLISH_ONLY, FOUR_LANGUAGES } from '../../../data/languages'
+import { MODELS } from '../../../data/models'
 import { FILM_PICTURES } from '../../geometry/filmstrip'
 import Filmstrip from '../../geometry/Filmstrip.vue'
 import { FIGURE } from '../../geometry/modelFigure'
@@ -144,6 +145,7 @@ const models = computed<ComparedModel[]>(() => [
               :as-sign="asSigns"
               :show-transformer="showsTransformers"
               :show-amount="showsTransformers"
+              :lock-chinese="showsTransformers"
               :square-table="scene.since('english-data')"
             />
           </Fade>
@@ -151,19 +153,22 @@ const models = computed<ComparedModel[]>(() => [
           <ModelParts
             :layout="lower"
             :languages="ENGLISH_ONLY"
+            :table-languages="MODELS.multilingual.languages"
+            :show-table-band="!scene.since('two-bands')"
             :as-sign="asSigns"
             :show-band="scene.since('english-data')"
             :band-delay="650"
             :show-transformer="scene.since('retrain') && showsTransformers"
             :show-amount="showsTransformers"
+            :lock-chinese="showsTransformers"
             :trained="lowerTrained > 0"
             :square-table="scene.since('english-data')"
           />
           <Fade :show="!scene.since('english-data')" :duration="250">
-            <text class="t-label muted middle" x="490" :y="FIGURE.table.y + FIGURE.table.height + 26">Embedding</text>
+            <text class="t-label muted middle" x="490" :y="FIGURE.table.y + FIGURE.table.height + FIGURE.tableLabel.belowBand">Embedding</text>
           </Fade>
           <Fade :show="scene.within('english-data', 'retrain')" :delay="700">
-            <text class="t-label muted middle" :x="FILM_TABLE.x + FILM_TABLE.width / 2" :y="FILM_TABLE.y + FILM_TABLE.height + 26">Embedding</text>
+            <text class="t-label muted middle" :x="FILM_TABLE.x + FILM_TABLE.width / 2" :y="FILM_TABLE.y + FILM_TABLE.height + 42">Embedding</text>
           </Fade>
 
           <Fade :show="asSigns" :delay="700" :duration="250">

@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { DURATION } from '../../../composables/motion'
 import { useTween } from '../../../composables/useTween'
 import { TRAINING } from '../../../data/experiments'
-import { FOUR_LANGUAGES } from '../../../data/languages'
+import { FOUR_LANGUAGES, LOCKED_SHARE } from '../../../data/languages'
 import LanguageBand from '../../geometry/LanguageBand.vue'
 import { FIGURE } from '../../geometry/modelFigure'
 import Fade from '../../stage/Fade.vue'
@@ -34,7 +34,7 @@ const arrow = computed(() => {
 <template>
   <Fade :show="show">
     <g :transform="`translate(${shape.x - middle} 0)`">
-      <LanguageBand v-bind="band" :languages="FOUR_LANGUAGES" />
+      <LanguageBand v-bind="band" :languages="FOUR_LANGUAGES" :locked-share="LOCKED_SHARE" />
       <Fade v-for="amount in [TRAINING.amount, TRAINING.smallAmount]" :key="amount" :show="split === (amount === TRAINING.smallAmount)">
         <text
           class="t-label muted"

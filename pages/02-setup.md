@@ -26,15 +26,14 @@ title: 中文資料少，模型能從其他語言學到什麼？
 </style>
 
 <!--
-## Motivations
+Common Crawl 裡，中文網頁約佔 **4.4%**。Llama 2 公開的預訓練資料裡，中文只佔 **0.13%**。
 
-中文在現代語言模型的訓練資料中佔比極少
-- Common Crawl 中文約 4.4%，英語系 LLM 預訓練中文極少（Llama 2 公開僅 0.13%）
-- 圖上顏色區分：
+**中文佔比這麼低，表現卻不差** → 跨語言遷移 → 從 Embedding 下手
+
+備查（不用念）｜圖上顏色區分
   - 深藍：實測 / 公開數字
   - 淺藍：BPE merge 反推（Hayase et al. 2024，約 0.1%–0.8%，是 tokenizer 資料，非預訓練配比）
   - Llama 4 約 2%：自己推估
-- **中文這麼少但表現不差** → 想拆解跨語言遷移怎麼發生、高資源怎麼帶動低資源 → 從 Embedding 下手
 -->
 
 ---
@@ -48,23 +47,17 @@ title: 如果只有 Embedding 學過中文？
 <CoreIdeaScene from="vectors" to="frozen" />
 
 <!--
-## Core Idea
-Transformer 中一個重要的核心理念是，每一個 token 都會透過 Embedding 變成一個向量
+每個 token 都能從 Embedding 表裡查到一個向量。
 
-[click]
-一個著名的例子 queen − king ≈ woman − man
+[click] 像這個經典例子，從 king 到 queen 的位移，跟從 man 到 woman 的位移很接近。
 
-[click]
-而既然如此，對於一個理想的 Embedding 來說，不同語言在同一個詞的向量，也應該相近
+[click] 那跨語言呢？假設「國王」跟 king 在這張表裡也很接近。
 
-[click]
-如果我們先試著取得一個「理想的 Embedding」（也就是不同語言對齊過的），在訓練過程中將它凍結
+[click] 我把這張多語表凍住，輸入、輸出共用同一張表。
 
-[click]
-然後在訓練 Transformer 主體時，從來不讓他看到某個語言（e.g. 中文），
-Transformer 可以利用這些他訓練過程中沒看過的向量嗎？
+[click] 中間換一個全新的 Transformer，訓練時完全不讓它讀中文。**光靠這張表，模型還用得上中文嗎？**
 
-**要驗證這件事情，我做了一整套的實驗**
+為了驗證這個想法，我做了接下來這一系列實驗。
 
 ---
 ## F&Q defense
@@ -173,24 +166,15 @@ title: 我們的實驗設定
 </style>
 
 <!--
-## Experiment setup
-那其實到這邊就可以來到我們的實驗設定了
+先看下面的 **Multilingual**。我用 24B tokens，讓 Embedding 和 Transformer 一起學六種語言。
 
-我們會有兩個基礎變體，分別是：
-- **Frozen（詞表凍結版）**：把 Multilingual（完整版）模型的 Embedding 拿來，凍結，只重新訓練 Transformer
-- **Multilingual（完整版）**：24B（四語 20B + zh 2B + Fake-Fr 2B），讓 Transformer 和 Embedding 都在完整的所有語言下訓練
+上面的 **Frozen** 只沿用這張 Embedding 表。把表凍住後，重新訓練的 Transformer 訓練資料中完全沒有我們的**禁語*——**中文**
 
-那在「不讓模型看到的語言」裡面，首先就是我們自己的**中文**
+除了中文，我也想試試跟英文比較接近的法文。不過英、法文有不少共用的子詞，模型可能靠認得同一個 ID 偷吃步。
 
-但除了中文這種與**英文相差較大的語言外**，我還想看看和**英文相近語言**的表現，所以我選擇了**法文**
+[click] 所以我保留法文原文，把子詞換成新的 ID，叫做 **Fake-French**。這是 Multilingual 讀過、而 Frozen 沒讀過的另一個禁語，
 
-不過法文其實跟英文還有**許多共同的詞**，**模型有可能透過那些共同的詞偷吃步**，所以我對法文做了一些處理，做出了這個 
-
-[click] 「假法文（Fake French）」
-
-我把法文字典裡所有的 token 給抓出來，**複製到新的 Token ID 上**，讓那些與英文共用的詞也擁有一個全新的 Token ID，這樣對模型來說，**兩個就是截然不同的詞**
-
-這樣的話，我們就可以確保模型真的有在共享多語言之間的能力，**而不是靠共同的詞偷吃步**
+接下來，我們用以中文的結果來講
 -->
 
 ---
@@ -202,9 +186,7 @@ clicks: 1
 <QuestionMap :current="$clicks >= 1 ? 'read' : undefined" />
 
 <!--
-在我們有了共通的實驗設定之後，我們就可以來走我們的實驗了！
+這張是等等各個實驗的 **research question map**，我們會一個個走過
 
-基本上這是我們的 research questions map，這些每一個節點都是我們過程中發現的問題，接下來我們就會一個個走下去，**來分享我的發現**
-
-[click] 首先來說當然驗證我們的核心問題了，**如果只有 Embedding 學過中文，模型能不能「讀懂」中文的資訊？**
+[click] 首先就是驗證我們 Core Idea，**只有 Embedding 學過中文，模型讀得懂中文的資訊嗎？**
 -->

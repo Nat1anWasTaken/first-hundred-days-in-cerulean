@@ -56,9 +56,7 @@ title: Who am I
 </style>
 
 <!--
-- 過去主要在做軟體工程（前端、後端等）
-- 九月被 Ak 邀請進 Study Group
-- 在這之前從未碰過 ML，完全沒有基礎
+我叫董兆陽，大家都叫我 Nathan。以前主要做前後端開發，九月 AK 邀我加入 Study Group 之前，我還沒碰過 ML。
 -->
 
 ---
@@ -82,13 +80,7 @@ title: 九月到十二月
 </style>
 
 <!--
-## Reviewing the past
-自從加入後，做了很多事情，
+九、十月，我們從頭實作 GPT-2、做 Attention 實驗，後來也開始自己寫 Training Stack、做 Data Pipeline。
 
-從 9 ~ 10 月的從頭實作 GPT-2、做 Attention 實驗，
-到 11 月的自己寫 Training Stack、實作 Data Pipeline 等，
-
-我們幾乎走過了整個 LLM Pre-training 
-
-[click] 今天會想分享的是在 11 月左右做的一個偏向探索的 Research（Seen Through Geometry）
+[click] 今天想分享的是我從十一月開始做的一組探索性實驗，**Seen Through Geometry**。
 -->

@@ -203,71 +203,107 @@ clicks: 1
 <QuestionMap :current="$clicks >= 1 ? 'break' : 'align'" />
 
 <!--
-在我們試完前面的兩個問題後，大概可以看出來模型確實能**靠 Embedding 的幾何訊號**得到一些**跨語言能力**，
+前面兩個實驗，我們都發現模型會用到原本的字詞向量配對：讀中文的時候是這樣，選中文字的時候也是這樣。
 
-我也想驗證，**模型做到跨語言，真的是靠向量之間的「對齊」嗎？**
+那我接下來想知道的是，模型用到的，是不是**「書」靠近 book** 這件事？也就是說，它是不是**借用了自己處理 book 的經驗**，來處理「書」？
 
-可以從兩個方向下手，一個是**破壞對齊**，一個是**保住對齊**，分別看看模型會變成什麼樣
+不過光靠前面的 Shuffle，還回答不了這個問題。因為洗牌的時候，我們不只打亂了中文跟其他語言之間的對應，**連中文字彼此之間有意義的關係也一起打亂了**。
 
-[click] 那首先，我們可以把**對齊破壞掉**看看
+所以我想從兩個方向來看：一個是**刻意把對齊破壞掉**，一個是**想辦法把對齊保住**，看看模型分別會變成什麼樣子。
+
+[click] 那我們先從破壞開始。**如果把跨語言的對齊破壞掉，前面看到的幫助還會在嗎？**
 -->
 
 ---
 layout: default
 class: dense
-title: 破壞對齊：拿掉遮罩，解凍 Embedding
+title: 怎麼破壞跨語言的對齊？
+clicks: 3
 ---
 
-# 破壞對齊：拿掉遮罩，解凍 Embedding
+# 怎麼破壞跨語言的對齊？
 
-<div class="cols-2" style="align-items: stretch;">
-<div class="panel">
-
-<h2>做法</h2>
-
-- 從同一張 Multilingual Embedding 開始，300M Transformer 用四語 20B 重練
-- 「書」每一步都是錯誤答案，這次負梯度會**一路傳回「書」自己的向量**
-
-</div>
-<div class="panel">
-
-<h2>怎麼量對齊：BLI P@1（查詞命中率）</h2>
-
-- **en → zh**：拿 `book` 的向量找 **cosine 最近**的中文候選，第 1 名是不是詞典翻譯「書」
-- **Fake-French**：新 token ID 的最近鄰，是不是對應的原法文子詞 ID
-
-</div>
-</div>
-
-<table style="font-size: 15px; margin-top: 1.25rem;">
-<thead>
-<tr><th>模型</th><th>遮罩</th><th class="num">BLI en→zh<br><span class="unit">P@1，越高越好</span></th><th class="num">BLI Fake-Fr<br><span class="unit">P@1，越高越好</span></th><th class="num">zh→en<br><span class="unit">BPB，越低越好</span></th><th class="num">中文詞內選字，原配對 → Shuffle<br><span class="unit">BPB，越低越好</span></th></tr>
-</thead>
-<tbody>
-<tr><td><strong>Frozen</strong></td><td>有</td><td class="num">48.4%</td><td class="num">80.0%</td><td class="num">1.128 → 0.857</td><td class="num">3.618 → 約 4.242（+0.624）</td></tr>
-<tr v-click="1"><td><strong>Unfrozen</strong></td><td><strong>無</strong></td><td class="num hi">1.2%</td><td class="num hi">0.0%</td><td class="num hi">1.118 → 1.090</td><td class="num hi">約 3.753 → 約 3.753（+0.000）</td></tr>
-</tbody>
-</table>
-
-<div class="mt-6" v-click="2">
-
-- 對齊在訓練的前 5% 就垮掉；之後中文幾乎幫不上英文，洗牌也沒影響
-
-</div>
+<BreakAlignmentDiagram :step="$clicks" />
 
 <!--
-- 做法：遮罩拿掉、Embedding 解凍，其他都一樣
-  - 跟上一頁不同：上一頁表凍住，只有 Transformer 的輸出會轉開；這次連「書」自己的向量都會被推走
-- 先要有辦法量「表裡有沒有對齊」：**BLI P@1**（只看 cosine 方向最近鄰）
-  - en → zh：拿英文詞找方向最近的中文候選，對詞典看第 1 名對不對
-  - Fake-French：新 ID 是自己換的，直接看最近鄰是不是原法文子詞 ID
-- 基準 **Frozen**（到目前為止用的凍結表）：BLI 48.4% / 80.0%，查得到，也有在用
-- [click] 拿掉遮罩並解凍：
-  - BLI 從 48.4% 掉到 1.2%、Fake-Fr 從 80.0% 掉到 0.0%，都發生在訓練的前 5%
-  - zh→en 幫助幾乎消失（1.118 → 1.090）
-  - 中文 Shuffle 前後都約 3.753
-- [click] 跟「靠對齊」的猜想一致
-  - 補充：換 Mean 仍會升到約 4.324，因為 Shuffle 後仍分得出哪些字相同
+要破壞對齊，我們先回到 Frozen 訓練時的情況。
+
+假設模型正在讀這句英文，下一個詞應該是 book。模型會拿輸出向量 h 跟每個候選的向量算分數，而在 Frozen 的表裡，「書」的向量就在 book 旁邊，這就是我們說的**對齊**。
+
+其實我前面沒有特別講，到目前為止的每一個模型，訓練時都有加一個 **Softmax 遮罩**，因為訓練資料裡沒有中文，所以訓練的時候，我們直接**不把中文列入預測候選**。
+
+[click] 那第一步，我們把這個遮罩拿掉。拿掉之後，「書」每一步都在候選裡，但因為訓練資料裡沒有中文，它**從來都不會是正確答案**，所以模型每一步都會想辦法**壓低「書」的分數**。
+
+不過在 Frozen 裡，詞向量是凍結的，所以「書」的向量本身還是不會動。
+
+[click] 所以第二步，我們把 Embedding 也解凍。這樣一來，**「書」的向量也會被更新**，離開原本 book 旁邊的位置。
+
+[click] 其他設定都跟 Frozen 一樣：從**同一張 Multilingual 表**出發，重新訓練一個 **300M** 的 Transformer，一樣是**四種語言共 20B**，中文的訓練資料**依然是 0**。
+
+我們就用這個方式，**刻意破壞跨語言的對齊**。
+
+如果我們的猜想成立，模型真的是靠對齊，那前面看到的兩項，**讀中文時的原文幫助**，還有**選字時對原配對的依賴**，也都應該跟著消失。
+
+備查（不用念）｜這組和 Frozen 同時改了兩件事：拿掉遮罩、解凍 Embedding。只拿掉遮罩、不解凍時，詞向量不會動，被改變的是 Transformer 的輸出 h（150M 遮罩消融見 Q&A 備用頁最後一頁）。300M、四語 20B、seed 42。圖中角度與長度只是示意。
+-->
+
+---
+layout: default
+class: dense
+title: 對齊消失後，模型還用得上中文嗎？
+clicks: 3
+---
+
+# 對齊消失後，模型還用得上中文嗎？
+
+<div class="cols-40-60 break-result">
+<div class="stack">
+
+<div class="formula">
+
+$$\cos(\mathbf{e}_{\text{book}}, \mathbf{e}_{\text{書}}) = \frac{\mathbf{e}_{\text{book}} \cdot \mathbf{e}_{\text{書}}}{\lVert \mathbf{e}_{\text{book}} \rVert \, \lVert \mathbf{e}_{\text{書}} \rVert}$$
+
+</div>
+
+<CosineLookupDiagram />
+
+<p class="lookup-note"><strong>BLI P@1</strong>：以 cosine 為基礎排序中文候選，第 1 名是詞典翻譯的比例</p>
+
+</div>
+
+<ChartAlignmentResults :step="$clicks" />
+
+</div>
+
+<style>
+.dense .break-result {
+  align-items: center;
+  margin: auto 0;
+}
+
+.slidev-layout.dense .break-result .lookup-note {
+  font-size: 15px;
+}
+</style>
+
+<!--
+在看結果之前，我們要先有辦法確認：**對齊真的被破壞了嗎？**
+
+這裡我們用的是一個查詞的方法，叫 **BLI**。拿 book 的向量，跟每一個中文候選算 **cosine similarity**，也就是看兩個向量的**方向**有多接近。要注意的是，cosine **只看方向，不管向量有多長**。
+
+我們以這個分數為基礎，把中文候選排名，如果第一名剛好是詞典裡的翻譯「書」，就算查到了。所有查的英文詞裡，**第一名是詞典翻譯的比例**，就是 **BLI P@1**。
+
+[click] 在做完我們的操作後，在 Frozen 上用英文查中文，有 **48.4%** 查得到詞典翻譯；拿掉遮罩、又解凍之後的 Unfrozen，只剩 **1.2%**。**對齊確實被破壞掉了。**
+
+[click] 接著看**讀不讀得懂中文**。Frozen 的原文幫助是 **0.271** BPB，Unfrozen 只剩 **0.028**，跟前面把 Frozen 洗牌後的 **0.030** 差不多，中文原文**幾乎幫不上忙**。
+
+[click] 最後是**選中文字**。Frozen 洗牌後誤差多了 **0.624** BPB；Unfrozen 洗牌前後的差距**大約是 0**，選字時**幾乎沒在用原本的配對**。
+
+所以在我們把跨語言的對齊破壞掉之後，不管是讀中文時得到的幫助，還是選中文字時對原配對的依賴，**幾乎都消失了**。
+
+**這個結果跟我們一開始的猜想是一致的。**
+
+備查（不用念）｜BLI P@1：研究紀錄記的是 CSLS，以 cosine 為基礎，再扣掉兩個詞各自附近鄰居的平均相似度（hubness 修正），看第一名是不是詞典翻譯。Fake-French 的 BLI（新 Token ID 的第一名是不是原法文子詞 ID）從 80.0% 掉到 0.0%，訓練前 5% 就歸零。原始分數：英文預測 Unfrozen 無關中文 1.118、正確原文 1.090（Frozen 1.128 → 0.857）。中文候選內選字 Unfrozen 約 3.753，洗牌後仍約 3.753（實差 +0.0001）；Frozen 3.618 → 約 4.242。換成 Mean，Unfrozen 仍升到約 4.324，表示洗牌後模型還分得出哪些字相同。seed 42。
 -->
 
 ---
@@ -279,7 +315,11 @@ hideInToc: true
 <QuestionMap current="keep" />
 
 <!--
-確實看起來**破壞對齊後，模型的改進消失了**，符合我們的猜想，那我們反過來做，把**對齊用別的方式保住的話**，模型會知道怎麼用嗎？
+不過，剛剛我們在破壞對齊的時候，其實同時做了兩件事情，一個是把 Embedding 解凍，另一個是把 Softmax Masking 拿掉。
+
+那如果我一樣把 Embedding 解凍，但是把遮罩加回去，讓中文的向量留在原本的位置呢？
+
+**如果這樣能夠保住跨語言的對齊，模型是不是就能繼續利用它？**
 -->
 
 ---

@@ -77,7 +77,7 @@ title: 我們的實驗設定
 
 # 我們的實驗設定
 
-<div v-click class="setup-models">
+<div class="setup-models">
   <div class="setup-model">
     <h2>Frozen（詞表凍結版模型） <span class="muted">· 300M · 共 20B tokens</span></h2>
     <p>沿用 Multilingual 的 Embedding 並凍結，只重練 Transformer</p>
@@ -86,8 +86,8 @@ title: 我們的實驗設定
       <span style="flex: 4; background: var(--lang-es); color: var(--google-ink)">es 4B</span>
       <span style="flex: 4; background: var(--lang-de)">de 4B</span>
       <span style="flex: 4; background: var(--lang-ru)">ru 4B</span>
-      <span class="none" style="flex: 2">0</span>
-      <span class="none" style="flex: 2">0</span>
+      <span class="none" style="flex: 2">中文 0</span>
+      <span class="none" style="flex: 2">Fake-Fr 0</span>
     </div>
   </div>
   <div class="setup-model">
@@ -109,7 +109,7 @@ title: 我們的實驗設定
     <path d="M847 3V10Q847 16 841 16H11Q5 16 5 22V30" />
   </svg>
   <h2><span class="tag-lang fake-fr">Fake-French</span></h2>
-  <p>把法文的 token 全部複製一份、換上新的 Token ID，連跟英文共用的也換</p>
+  <p>法文子詞換新 ID，包含與英文共用的子詞。數字、空白與標點保留原 ID。</p>
   <FakeFrenchDiagram />
 </div>
 
@@ -174,7 +174,7 @@ title: 我們的實驗設定
 ## Experiment setup
 那其實到這邊就可以來到我們的實驗設定了
 
-我們會有 [click] 兩個基礎變體，分別是：
+我們會有兩個基礎變體，分別是：
 - **Frozen（詞表凍結版）**：把 Multilingual（完整版）模型的 Embedding 拿來，凍結，只重新訓練 Transformer
 - **Multilingual（完整版）**：24B（四語 20B + zh 2B + Fake-Fr 2B），讓 Transformer 和 Embedding 都在完整的所有語言下訓練
 

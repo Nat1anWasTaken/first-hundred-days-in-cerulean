@@ -17,7 +17,7 @@ const ROWS = [
 </script>
 
 <template>
-  <svg class="fake-french" :viewBox="`0 0 ${WIDTH} ${HEIGHT}`" role="img" aria-label="一句法文的每個 token 都複製一份，換上只有 Fake-French 使用的新 Token ID，包含英文也在用的 token">
+  <svg class="fake-french" :viewBox="`0 0 ${WIDTH} ${HEIGHT}`" role="img" aria-label="法文子詞換上 Fake-French 專用的新 ID，灰色句點保留原 ID">
     <FrenchTokens lit links />
     <g v-for="row in ROWS" :key="row.name" :transform="`translate(${LABEL_X} ${row.y})`">
       <text class="name" y="18" :style="{ fill: row.fill }">{{ row.name }}</text>

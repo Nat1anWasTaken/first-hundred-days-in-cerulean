@@ -28,7 +28,7 @@ const H_PUSHED = [66, 40] as const
 </script>
 
 <template>
-  <svg class="dense-svg" viewBox="0 0 460 280" role="img" aria-label="未遮罩時負梯度把輸出向量從「書」推開，訓練時遮罩就不會">
+  <svg class="dense-svg" viewBox="0 0 460 280" role="img" aria-label="未遮罩時模型要壓低「書」的分數，只能把輸出向量 h 從「書」轉開；訓練時遮罩就不會">
     <line x2="460" y1="139" y2="139" stroke="var(--google-border)" />
 
     <g v-for="item in CASES" :key="item.id" :transform="`translate(0 ${item.y})`">
@@ -56,7 +56,7 @@ const H_PUSHED = [66, 40] as const
       </template>
       <template v-else>
         <text class="strong end" x="59" y="42">h</text>
-        <text class="small" x="101" y="43" :style="{ fill: 'var(--google-red)' }">負梯度推開 h</text>
+        <text class="small" x="101" y="43" :style="{ fill: 'var(--google-red)' }">更新把 h 轉開</text>
       </template>
 
       <g v-for="(candidate, i) in CANDIDATES" :key="candidate.word" :transform="`translate(240 ${candidateY(i)})`">
@@ -67,7 +67,7 @@ const H_PUSHED = [66, 40] as const
         </template>
         <template v-else>
           <rect x="44" y="-4.5" :width="candidate.width" height="9" :fill="candidate.color" />
-          <text v-if="candidate.unseen" class="small" :x="52 + candidate.width" y="4" :style="{ fill: 'var(--google-red)' }">在分母裡，收負梯度</text>
+          <text v-if="candidate.unseen" class="small" :x="52 + candidate.width" y="4" :style="{ fill: 'var(--google-red)' }">在分母裡，分數被壓低</text>
         </template>
       </g>
       <text class="small muted" x="240" y="130">{{ item.note }}</text>

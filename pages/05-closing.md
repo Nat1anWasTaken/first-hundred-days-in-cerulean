@@ -143,3 +143,68 @@ hideInToc: true
   - 固定主體，最少多少中文資料就能只學出這些列？
   - 能否從其他語言學出「產生向量的方法」，直接生成中文列？
 -->
+
+---
+layout: default
+class: dense
+title: Q&A 備用｜為什麼訓練時要遮掉未見詞？
+hideInToc: true
+---
+
+# 訓練時遮掉未見詞，選字誤差下降
+
+<div class="cols-55-45 setup-center">
+<div>
+  <SoftmaxMaskDiagram />
+</div>
+<div class="stack">
+
+- 未見詞仍在分母裡，模型每步都要壓低它的分數；表凍住時，只能把 Transformer 的輸出 h 轉開
+
+<div v-click>
+
+- 訓練時把未出現的詞從 softmax 遮掉，評測再恢復完整詞表
+
+</div>
+
+<table class="setup-mask" v-click>
+  <thead>
+    <tr><th>加上遮罩的效果<br><span class="unit">150M 模型，5B tokens</span></th><th class="num">誤差變化<br><span class="unit">BPB，越低越好</span></th></tr>
+  </thead>
+  <tbody>
+    <tr class="hi"><td>中文選字</td><td class="num"><span class="delta-good">−0.286</span>（4.473 → 約 4.187）</td></tr>
+    <tr class="hi"><td>Fake-French 選字</td><td class="num"><span class="delta-good">約 −0.23</span></td></tr>
+    <tr><td>訓練過的四種語言</td><td class="num">+0.001</td></tr>
+  </tbody>
+</table>
+
+</div>
+</div>
+
+<style>
+.dense .setup-center {
+  align-items: center;
+  margin: auto 0;
+}
+
+.slidev-layout.dense .setup-mask {
+  width: 100%;
+}
+
+.slidev-layout.dense .setup-mask .num {
+  white-space: nowrap;
+}
+</style>
+
+<!--
+- Frozen 和 Random 在訓練時都遮掉未出現的 token。R3 解凍且移除遮罩是刻意的對照
+- 為什麼要加？輸入 0 次中文、Embedding 也凍結，但中文仍在 softmax 分母裡
+  - 中文每步都是錯誤候選，模型要壓低它的分數；詞向量凍結，只能讓 Transformer 的輸出 h 轉開，練完學會避開中文
+- [click] 解法：訓練時從 softmax 遮掉未出現詞（只在已見詞分機率），評測再全開
+- [click] 150M / 5B 驗證：中文詞內選字 4.473 → 約 4.187 BPB（正確字機率約 1.8×）
+  - 兩組分給中文的總機率其實差不多，差在詞內選字
+  - Fake-French 也降約 0.23；訓練過的四種語言只差 +0.001 → 遮罩幾乎沒有代價
+  - 補充：不加遮罩時，把所有中文向量換成同一個平均向量，分數反而好 0.09 → 選字排序已經被練壞了
+  - 補充：詞表保留 113,931 個 token，遮掉 67,701 個
+- 和 300M 的「破壞對齊」不同：這裡表凍住，被改變的是 Transformer 的輸出 h；破壞對齊那組連 Embedding 都解凍
+-->

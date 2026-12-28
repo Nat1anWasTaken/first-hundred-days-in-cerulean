@@ -1,5 +1,3 @@
-import { STAGE } from '../stage/layout'
-
 /**
  * The four summary pictures between the parts of the November story. Each one
  * is drawn at full size here; the filmstrip only moves the camera. A scene that
@@ -24,21 +22,9 @@ export const FILM_QUESTIONS = {
   4: ['借用現成模型的 Embedding', '也用得上中文嗎？'],
 } as const
 
-/** Baseline of the first line below the picture, and distance to the second */
-export const CAPTION = { offset: 32, lineHeight: 24 } as const
-
-export const CELL = {
-  width: 205,
-  gap: 20,
-  height: 205 * STAGE.height / STAGE.width,
-} as const
-
 export type FilmPart = keyof typeof FILM_QUESTIONS
 export const FILM_PARTS: FilmPart[] = [1, 2, 3, 4]
 
-const LEFT = (STAGE.width - FILM_PARTS.length * CELL.width - (FILM_PARTS.length - 1) * CELL.gap) / 2
-/** Picture and question are centred together */
-const TOP = (STAGE.height - CELL.height - CAPTION.offset - CAPTION.lineHeight) / 2
-
-/** Top left corner of a cell */
-export const cellPosition = (part: FilmPart) => ({ x: LEFT + (part - 1) * (CELL.width + CELL.gap), y: TOP })
+/** Four pictures need a little more room than the margin of the slides leaves */
+export const FILM_MARGIN = 50
+export const FILM_GAP = 20

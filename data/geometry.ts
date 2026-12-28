@@ -54,6 +54,17 @@ export const english = {
  */
 export const MASKED_TRANSLATION_GAIN = about(0.035)
 
+/**
+ * Translation gain (unrelated − correct BPB), measured as a difference; the
+ * research log does not record the two scores. Seed 42.
+ */
+export const translationGain = {
+  /** `maskedScaled`: https://app.notion.com/p/4244aa3c576581db91e7d2b6b8371f99 */
+  maskedScaled: exact(0.134),
+  /** `directionOnly`: https://app.notion.com/p/4244aa3c576581d1a3f0edc2aeffbd04 */
+  directionOnly: exact(0.087),
+}
+
 /** Same task with Fake-French source sentences, fixed multilingual embedding */
 export const englishFromFakeFrench = {
   original: { unrelated: exact(1.162), correct: exact(0.774) },

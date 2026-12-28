@@ -423,50 +423,43 @@ hideInToc: true
 <QuestionMap current="direction" />
 
 <!--
-而另一個可能，是**向量方向的偏移**
+不過剛剛是**訓練完才放大**。在訓練過程中，book 除了變長，**方向也會改變**。那如果從第一步就**把長度固定住，只讓方向改變**呢？
 -->
 
 ---
 layout: default
 class: dense
-title: 原因二：固定長度訓練，方向偏移仍有影響
+title: 固定向量長度，只讓方向改變呢？
+clicks: 3
 ---
 
-# 原因二：固定長度訓練，方向偏移仍有影響
+# 固定向量長度，只讓方向改變呢？
 
-<div class="cols-40-60" style="align-items: center">
-<div class="stack">
+<div class="cols-40-60 direction-result">
 
-<div class="panel">
+<FixedLengthDiagram :step="$clicks" />
 
-<h2>重練變體：Direction-only</h2>
-
-- 設定同 `Unfrozen`（Multilingual 表起點、解凍、四語 20B 重練）
-- 唯一差別：**每步更新後把向量沿新方向縮回初始長度**（全程固定 norm，只能轉方向）
+<ChartBehaviorResults condition="direction" :step="$clicks" />
 
 </div>
 
-<div v-click="2">
-
-- 中文 Shuffle 僅 **+0.115**（vs. Frozen +0.624）；Fake-Fr 僅 **+0.303**（vs. +1.482）
-- 即使長度完全不動，光是方向偏移就會大幅削弱對原配對的依賴
-
-</div>
-
-</div>
-<div v-click="1">
-  <ChartP2Direction />
-</div>
-</div>
+<style>
+.dense .direction-result {
+  align-items: center;
+  margin: auto 0;
+}
+</style>
 
 <!--
-- 動機：上一頁是練完才事後放大；如果想從第一步就徹底排除長度膨脹、單看「方向偏移」的影響呢？
-- 介紹重練變體 **Direction-only**：
-  - 起點與訓練設定完全同 `Unfrozen`（Multilingual 表、解凍、四語 20B 重練）
-  - 唯一差別：每步 optimizer 更新後，把每個被更新的向量沿新方向**縮回初始長度**（全程鎖死 norm，只允許轉方向）
-- [click] 揭露圖表（實心原配對 → 空心 Shuffle）
-- [click] 讀結論：
-  - 中文 Shuffle 只差 +0.115（3.514 → 3.629）、Fake-Fr 只差 +0.303（3.819 → 4.122），仍遠弱於 Frozen（+0.624 / +1.482）
-  - 結論：長度膨脹（5.6×）與方向偏移都會削弱模型對原配對的利用
-  - （Q&A 備查：若只看 Fake-Fr 完整詞表總分，Frozen 4.150 vs. Direction-only 4.212 只差 +0.062，是因為選語言 −0.696 與詞內選字 +0.758 互相抵銷）
+設定跟解凍有遮罩一樣，**從頭重練**。虛線圓的半徑，就是 book 的**初始長度**。
+
+[click] 以畫面這一步為例，更新後 book **轉了方向，也變長了**。
+
+[click] 我們再把它**沿新方向縮回圓上**。每一步都這樣做，長度就固定住，**只剩方向會變**。如果問題全來自長度，結果應該接近 Frozen。
+
+[click] 結果原文幫助只有 **0.087**，洗牌代價 **0.115**，**仍然明顯低於 Frozen**。
+
+所以，就算離 book 最近的中文字還是「書」，**這兩個向量的長度和相對方向，都可能已經跟原本不一樣了，這也符合我們的預期**
+
+備查（不用念）｜固定長度：每一步 optimizer 更新後，把被更新的向量沿新方向縮回各自的初始長度，全程固定 norm。原始中文選字（中文候選內）：約 3.514 → 洗牌後約 3.629（+0.115）。Fake-French 洗牌代價 +0.303（約 3.819 → 約 4.122），這是原實驗事先指定的判準；Frozen 是 +1.482。原文幫助 0.087 是實測的差值，研究紀錄沒有兩端 BPB。放大輸入是推論時的補救，固定長度是重練，兩者做法不同，不要把兩頁的數字相減，當成長度和方向各自的貢獻。Fake-French 完整詞表：Frozen 4.150、固定長度 4.212，只差 +0.062，因為選語言 −0.696 與語言內選字 +0.758 互相抵銷。seed 42。
 -->

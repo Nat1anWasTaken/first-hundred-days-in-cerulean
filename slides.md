@@ -27,6 +27,10 @@ src: ./pages/05-closing.md#1-4
 ---
 
 ---
+src: ./pages/05-architecture.md
+---
+
+---
 src: ./pages/06-references.md
 ---
 

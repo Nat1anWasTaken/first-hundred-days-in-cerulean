@@ -4,6 +4,7 @@ title: First hundred days in Cerulean
 colorSchema: light
 aspectRatio: 16/9
 canvasWidth: 980
+duration: 15min
 exportFilename: first-hundred-days-in-cerulean
 # transition: fade
 src: ./pages/01-opening.md

@@ -52,7 +52,7 @@ const focusX = starts[FOCUS_MONTH]
 
 <template>
   <svg class="dense-svg" viewBox="0 0 880 340" role="img" aria-label="九月到十二月的時間軸，十一月起是 Seen Through Geometry">
-    <rect v-click="1" :x="focusX" y="0" :width="EDGE.right - focusX" height="336" rx="8" fill="var(--google-blue-soft)" opacity="0.5" />
+    <rect v-click="1" data-door="geometry" style="--door-color: var(--cerulean)" :x="focusX" y="0" :width="EDGE.right - focusX" height="336" rx="8" fill="var(--google-blue-soft)" opacity="0.5" />
 
     <g v-for="month in months" :key="month.label">
       <text class="strong" :class="{ muted: !month.focus || !revealed }" :x="month.start + 8" y="19">{{ month.label }}</text>

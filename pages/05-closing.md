@@ -25,6 +25,7 @@ clicks: 10
 layout: default
 class: dense
 title: 只有 Embedding 學過中文，新的 Transformer 也用得上
+inside: root
 ---
 
 # 只有 Embedding 學過中文，新的 Transformer 也用得上

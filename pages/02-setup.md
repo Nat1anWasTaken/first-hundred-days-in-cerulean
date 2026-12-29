@@ -2,6 +2,7 @@
 layout: default
 class: dense
 title: 中文資料少，模型能從其他語言學到什麼？
+inside: geometry
 ---
 
 # 中文資料少，模型能從其他語言學到什麼？
@@ -43,6 +44,7 @@ Common Crawl 裡，中文網頁約佔 **4.4%**。Llama 2 公開的預訓練資�
 layout: default
 class: dense
 title: 如果只有 Embedding 學過中文？
+inside: geometry
 ---
 
 # 如果只有 Embedding 學過中文？
@@ -73,6 +75,7 @@ title: 如果只有 Embedding 學過中文？
 layout: default
 class: dense
 title: 我們的實驗設定
+inside: root
 ---
 
 # 我們的實驗設定

@@ -2,6 +2,7 @@
 layout: default
 class: dense
 title: 中文原文能幫助英文預測
+inside: read
 clicks: 5
 ---
 
@@ -36,6 +37,7 @@ clicks: 5
 layout: default
 class: dense
 title: 打亂字詞配對，幫助幾乎消失
+inside: read
 clicks: 2
 ---
 
@@ -74,6 +76,7 @@ hideInToc: true
 layout: default
 class: dense
 title: 怎麼評估模型選中文字的能力？
+inside: write
 clicks: 2
 ---
 
@@ -119,6 +122,7 @@ $$-\log P(\text{弟弟} \mid x) = \underbrace{-\log P(\text{中文} \mid x)}_{\t
 layout: default
 class: dense
 title: Frozen 選中文字，選得準嗎？
+inside: write
 clicks: 3
 ---
 
@@ -145,6 +149,7 @@ clicks: 3
 layout: default
 class: dense
 title: 如果連哪些字相同都分不出來呢？
+inside: write
 clicks: 2
 ---
 
@@ -171,6 +176,7 @@ Random 的向量雖然是隨機的，兩個「書」拿到的卻一模一樣。�
 layout: default
 class: dense
 title: 打亂原配對，中文選字誤差上升
+inside: write
 clicks: 2
 ---
 
@@ -212,6 +218,7 @@ clicks: 1
 layout: default
 class: dense
 title: 怎麼破壞跨語言的對齊？
+inside: break
 clicks: 3
 ---
 
@@ -236,6 +243,7 @@ clicks: 3
 layout: default
 class: dense
 title: 對齊消失後，模型還用得上中文嗎？
+inside: break
 clicks: 3
 ---
 
@@ -302,6 +310,7 @@ hideInToc: true
 layout: default
 class: dense
 title: 保住對齊，模型就會用嗎？
+inside: keep
 clicks: 3
 ---
 
@@ -355,6 +364,7 @@ hideInToc: true
 layout: default
 class: dense
 title: 把中文輸入向量放大，模型就用得上了嗎？
+inside: length
 clicks: 3
 ---
 
@@ -404,6 +414,7 @@ hideInToc: true
 layout: default
 class: dense
 title: 固定向量長度，只讓方向改變呢？
+inside: direction
 clicks: 3
 ---
 

@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useSlideContext } from '@slidev/client'
+import { arrival } from '../../composables/useSlideChange'
 import { ANSWER_ORDER, QUESTION_MAP } from '../../data/questionMap'
+import { useStill } from '../dense/still'
 import MapIcon from './MapIcon.vue'
 
 /**
@@ -11,6 +14,9 @@ import MapIcon from './MapIcon.vue'
  *
  * `answered` is for the summary: that many questions, in `ANSWER_ORDER`, show
  * their short answer instead of the picture, and the latest one is highlighted.
+ *
+ * When an experiment closes back into its card, the map first shows that card
+ * highlighted; then the highlight moves along the links to `current`.
  */
 const props = withDefaults(defineProps<{ current?: string, answered?: number }>(), { answered: 0 })
 
@@ -18,12 +24,16 @@ const NODE = { width: 158, picture: 84 }
 const COLUMN = { x: 26, step: 192.5 }
 const ROW = { y: 24, step: 129 }
 
+const { $page } = useSlideContext()
+const still = useStill()
+const current = computed(() => !still.value && arrival.value?.no === $page.value ? arrival.value.door : props.current)
+
 const currentIndex = computed(() => {
-  if (!props.current)
+  if (!current.value)
     return QUESTION_MAP.length
-  const at = QUESTION_MAP.findIndex(node => node.id === props.current)
+  const at = QUESTION_MAP.findIndex(node => node.id === current.value)
   if (at < 0)
-    throw new Error(`Unknown question "${props.current}"`)
+    throw new Error(`Unknown question "${current.value}"`)
   return at
 })
 
@@ -48,13 +58,15 @@ const links = computed(() => nodes.value.flatMap(node => node.from.map((id) => {
     current: node.current,
     d: `M${x1} ${y1}C${middle} ${y1} ${middle} ${y2} ${node.x} ${y2}`,
   }
-})).sort((a, b) => Number(a.lit) - Number(b.lit) || Number(a.current) - Number(b.current)))
+})))
 </script>
 
 <template>
   <div class="question-map">
     <svg viewBox="0 0 980 551.25" aria-hidden="true">
-      <path v-for="link in links" :key="link.id" :d="link.d" :class="{ lit: link.lit, current: link.current }" />
+      <path v-for="link in links" :key="link.id" :d="link.d" />
+      <path v-for="link in links" :key="`lit-${link.id}`" :d="link.d" class="lit" :class="{ on: link.lit }" />
+      <path v-for="link in links" :key="`current-${link.id}`" :d="link.d" class="current" :class="{ on: link.current }" pathLength="1" />
     </svg>
     <div
       v-for="node in nodes"
@@ -63,7 +75,7 @@ const links = computed(() => nodes.value.flatMap(node => node.from.map((id) => {
       :class="{ lit: node.lit, current: node.current, answered: node.answered }"
       :style="{ left: `${node.x}px`, top: `${node.y}px`, width: `${NODE.width}px` }"
     >
-      <div class="picture" :style="{ height: `${NODE.picture}px` }">
+      <div class="picture" :data-door="node.id" :style="{ height: `${NODE.picture}px` }">
         <MapIcon :id="node.id" />
         <div class="answer">
           <strong>{{ node.answer.short }}</strong>
@@ -78,6 +90,11 @@ const links = computed(() => nodes.value.flatMap(node => node.from.map((id) => {
 </template>
 
 <style scoped>
+.question-map {
+  --map-fade: 450ms;
+  --map-travel: 600ms;
+}
+
 .question-map,
 .question-map > svg {
   position: absolute;
@@ -94,11 +111,28 @@ path {
 
 path.lit {
   stroke: var(--google-muted);
+  opacity: 0;
+  transition: opacity var(--map-fade) ease;
 }
 
+path.lit.on {
+  opacity: 1;
+}
+
+/* Drawn from the question before to the current one; the old one just fades */
 path.current {
   stroke: var(--google-blue);
   stroke-width: 3;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition: opacity 300ms ease, stroke-dashoffset 0s 300ms;
+}
+
+path.current.on {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition: opacity 0s, stroke-dashoffset var(--map-travel) var(--motion-ease);
 }
 
 .node {
@@ -111,6 +145,7 @@ path.current {
   border-radius: 5px;
   background: white;
   box-shadow: 0 0 0 1px var(--google-border);
+  transition: box-shadow var(--map-fade) ease;
 }
 
 .node.lit .picture {
@@ -119,6 +154,8 @@ path.current {
 
 .node.current .picture {
   box-shadow: 0 0 0 4px var(--google-blue);
+  /* When the link arrives */
+  transition-delay: calc(var(--map-travel) * 0.6);
 }
 
 .answer {
@@ -149,6 +186,10 @@ path.current {
   font-size: 15px;
 }
 
+.picture > :not(.answer) {
+  transition: opacity var(--map-fade) ease, filter var(--map-fade) ease;
+}
+
 .node:not(.lit) .picture > :not(.answer) {
   opacity: 0.25;
   filter: grayscale(1);
@@ -162,6 +203,7 @@ path.current {
   line-height: 1.3;
   text-align: center;
   text-wrap: balance;
+  transition: color var(--map-fade) ease;
 }
 
 .node.lit .label {

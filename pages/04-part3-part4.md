@@ -14,6 +14,7 @@ hideInToc: true
 layout: default
 class: dense
 title: 直接借用 Qwen3 的 Embedding，模型也用得上嗎？
+inside: source
 clicks: 3
 ---
 
@@ -51,6 +52,7 @@ clicks: 3
 layout: default
 class: dense
 title: 為什麼借來的 Embedding 選字比較差？
+inside: source
 clicks: 4
 ---
 
@@ -102,6 +104,7 @@ hideInToc: true
 layout: default
 class: dense
 title: 把整群中文向量平移，選字會更準嗎？
+inside: center
 clicks: 5
 ---
 

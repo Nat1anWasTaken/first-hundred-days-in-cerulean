@@ -43,7 +43,7 @@ const valueX = (value: number) => BAR.x + scale(value) + 12
       <text class="model" x="0" :y="row.y + 4"><template v-if="row.variant">{{ row.variant }}<tspan class="on">{{ ' on ' }}</tspan></template>Frozen</text>
       <text class="muted" x="0" :y="row.y + 28">{{ row.note }}</text>
       <g v-for="(character, i) in CHARACTERS" :key="i" :transform="`translate(${TOKEN_X[i]} ${row.y})`">
-        <text class="character middle" x="18" y="14">{{ character }}</text>
+        <text class="character middle" :data-morph="row.reveal === 0 ? `token-${i}` : undefined" x="18" y="14">{{ character }}</text>
         <rect
           v-for="(opacity, j) in VECTORS[row.vectors[i]].cells"
           :key="j"
@@ -59,16 +59,16 @@ const valueX = (value: number) => BAR.x + scale(value) + 12
     </Fade>
 
     <line x1="0" x2="884" y1="152" y2="152" stroke="var(--google-border)" />
-    <text class="strong" x="0" y="190">中文候選內選字誤差（BPB ↓）</text>
+    <text class="strong" data-morph="choice-title" x="0" y="190">中文候選內選字誤差（BPB ↓）</text>
     <Fade v-for="bar in bars" :key="bar.y" :show="step >= bar.reveal">
-      <text x="0" :y="bar.y + 25"><template v-if="bar.variant">{{ bar.variant }}<tspan class="on">{{ ' on ' }}</tspan></template>Frozen</text>
-      <rect :x="BAR.x" :y="bar.y" :width="scale(original.value)" :height="BAR.height" fill="var(--lang-zh)" />
+      <text :data-morph="bar.variant ? undefined : 'choice-name-Frozen'" x="0" :y="bar.y + 25"><template v-if="bar.variant">{{ bar.variant }}<tspan class="on">{{ ' on ' }}</tspan></template>Frozen</text>
+      <rect :data-morph="bar.variant ? undefined : 'choice-bar-Frozen'" :x="BAR.x" :y="bar.y" :width="scale(original.value)" :height="BAR.height" fill="var(--lang-zh)" />
       <template v-if="bar.cost">
         <rect :x="BAR.x + scale(original.value)" :y="bar.y" :width="scale(bar.cost)" :height="BAR.height" :fill="bar.color" />
         <text class="value" :x="valueX(bar.score.value)" :y="bar.y + 26">約 {{ bar.score.value.toFixed(3) }}</text>
         <text class="cost" :x="valueX(bar.score.value) + 104" :y="bar.y + 26" :style="{ fill: bar.color }">+{{ bar.cost.toFixed(3) }} BPB</text>
       </template>
-      <text v-else class="value end on-bar" :x="BAR.x + scale(original.value) - 12" :y="bar.y + 26">{{ original.value.toFixed(3) }}</text>
+      <text v-else class="value end on-bar" data-morph="choice-value-Frozen" :x="BAR.x + scale(original.value) - 12" :y="bar.y + 26">{{ original.value.toFixed(3) }}</text>
     </Fade>
   </svg>
 </template>

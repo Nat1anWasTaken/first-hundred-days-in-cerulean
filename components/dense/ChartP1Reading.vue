@@ -65,14 +65,14 @@ const gains = [
     </Fade>
 
     <Fade :show="step >= 4">
-      <text class="strong" x="0" y="214">原文幫助（BPB ↑）</text>
+      <text class="strong" data-morph="gain-title" x="0" y="214">原文幫助（BPB ↑）</text>
     </Fade>
     <Fade v-for="row in gains" :key="row.label" :show="step >= 4">
       <text class="strong" x="0" :y="row.y + 20">{{ row.label }}</text>
       <text class="note muted" x="0" :y="row.y + 40">{{ row.label === 'Frozen' ? '詞表凍結版' : '從頭重練' }}</text>
       <Fade :show="step >= row.reveal">
-        <rect :x="GAIN_BAR.x" :y="row.y" :width="row.width" :height="GAIN_BAR.height" :fill="row.color" />
-        <text class="value" :x="GAIN_BAR.x + row.width + 14" :y="row.y + 29" :style="{ fill: row.color }">{{ row.value.toFixed(3) }}</text>
+        <rect :data-morph="`gain-bar-${row.label}`" :x="GAIN_BAR.x" :y="row.y" :width="row.width" :height="GAIN_BAR.height" :fill="row.color" />
+        <text class="value" :data-morph="`gain-value-${row.label}`" :x="GAIN_BAR.x + row.width + 14" :y="row.y + 29" :style="{ fill: row.color }">{{ row.value.toFixed(3) }}</text>
         <text class="note muted" :x="GAIN_BAR.x + row.width + 90" :y="row.y + 28">{{ row.pair.unrelated.value.toFixed(3) }} → {{ row.pair.correct.value.toFixed(3) }}</text>
       </Fade>
     </Fade>

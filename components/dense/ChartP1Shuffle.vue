@@ -23,8 +23,8 @@ const pairings = [
 const gain = ({ unrelated, correct }: typeof english.frozen) => unrelated.value - correct.value
 const BAR = { x: 104, width: 660, height: 42 }
 const bars = [
-  { label: '原配對', value: gain(english.frozen), y: 288, reveal: 0, resultAt: 0 },
-  { label: 'Shuffle', value: gain(english.frozenShuffle), y: 348, reveal: 1, resultAt: 2 },
+  { label: '原配對', morph: 'Frozen', value: gain(english.frozen), y: 288, reveal: 0, resultAt: 0 },
+  { label: 'Shuffle', morph: 'Shuffle', value: gain(english.frozenShuffle), y: 348, reveal: 1, resultAt: 2 },
 ]
 const scale = (value: number) => value / bars[0].value * BAR.width
 </script>
@@ -61,12 +61,12 @@ const scale = (value: number) => value / bars[0].value * BAR.width
       </g>
     </Fade>
 
-    <text class="strong" x="0" y="262">原文幫助（BPB ↑）</text>
+    <text class="strong" data-morph="gain-title" x="0" y="262">原文幫助（BPB ↑）</text>
     <Fade v-for="bar in bars" :key="bar.label" :show="step >= bar.reveal">
       <text x="0" :y="bar.y + 27">{{ bar.label }}</text>
       <Fade :show="step >= bar.resultAt">
-        <rect :x="BAR.x" :y="bar.y" :width="scale(bar.value)" :height="BAR.height" fill="var(--lang-zh)" />
-        <text class="value" :x="BAR.x + scale(bar.value) + 14" :y="bar.y + 30">{{ bar.value.toFixed(3) }}</text>
+        <rect :data-morph="`gain-bar-${bar.morph}`" :x="BAR.x" :y="bar.y" :width="scale(bar.value)" :height="BAR.height" fill="var(--lang-zh)" />
+        <text class="value" :data-morph="`gain-value-${bar.morph}`" :x="BAR.x + scale(bar.value) + 14" :y="bar.y + 30">{{ bar.value.toFixed(3) }}</text>
       </Fade>
     </Fade>
   </svg>

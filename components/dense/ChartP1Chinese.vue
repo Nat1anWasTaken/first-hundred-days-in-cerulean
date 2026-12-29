@@ -46,8 +46,8 @@ const frozenEnd = BAR.x + scale(frozen.value)
         :y="rowY(i) + 33"
       >{{ row[part] ? '✓' : '✗' }}</text>
       <Fade :show="step >= row.resultAt">
-        <rect :x="BAR.x" :y="rowY(i)" :width="scale(row.value)" :height="BAR.height" :fill="row.color" />
-        <text class="value end" :x="BAR.x + scale(row.value) - 12" :y="rowY(i) + 32">{{ row.value.toFixed(3) }}</text>
+        <rect :data-morph="`choice-bar-${row.label}`" :x="BAR.x" :y="rowY(i)" :width="scale(row.value)" :height="BAR.height" :fill="row.color" />
+        <text class="value end" :data-morph="`choice-value-${row.label}`" :x="BAR.x + scale(row.value) - 12" :y="rowY(i) + 32">{{ row.value.toFixed(3) }}</text>
       </Fade>
     </Fade>
 

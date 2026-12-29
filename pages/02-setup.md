@@ -87,10 +87,10 @@ inside: root
     <h2>Frozen（詞表凍結版模型） <span class="muted">· 300M · 共 20B tokens</span></h2>
     <p>沿用 Multilingual 的 Embedding 並凍結，只重練 Transformer</p>
     <div class="setup-bar">
-      <span style="flex: 8; background: var(--lang-en)">en 8B</span>
-      <span style="flex: 4; background: var(--lang-es); color: var(--google-ink)">es 4B</span>
-      <span style="flex: 4; background: var(--lang-de)">de 4B</span>
-      <span style="flex: 4; background: var(--lang-ru)">ru 4B</span>
+      <span data-morph="train-en" style="flex: 8; background: var(--lang-en)">en 8B</span>
+      <span data-morph="train-es" style="flex: 4; background: var(--lang-es); color: var(--google-ink)">es 4B</span>
+      <span data-morph="train-de" style="flex: 4; background: var(--lang-de)">de 4B</span>
+      <span data-morph="train-ru" style="flex: 4; background: var(--lang-ru)">ru 4B</span>
       <span class="none" style="flex: 2">中文 0</span>
       <span class="none" style="flex: 2">Fake-Fr 0</span>
     </div>

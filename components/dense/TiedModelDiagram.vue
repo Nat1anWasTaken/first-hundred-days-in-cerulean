@@ -79,7 +79,7 @@ const ends = computed(() => props.tasks ? [IN_X] : [IN_X, OUT_X])
 
     <rect :x="BODY.x" y="92" :width="BODY.width" height="120" rx="10" class="body-frame" :class="{ frozen: bodyFrozen }" />
     <rect v-for="i in 7" :key="i" :x="BODY.x + 10 + (i - 1) * 41" y="102" width="32" height="100" rx="6" class="layer" />
-    <rect v-for="segment in strip" :key="segment.id" :x="BODY.x + segment.x" y="218" :width="segment.width" height="9" :style="{ fill: segment.color }" />
+    <rect v-for="segment in strip" :key="segment.id" :data-morph="`train-${segment.id}`" :x="BODY.x + segment.x" y="218" :width="segment.width" height="9" :style="{ fill: segment.color }" />
     <text :x="BODY.x + BODY.width / 2" y="258" class="note">{{ bodyNote }}</text>
     <Fade :show="bodyFrozen">
       <PinMark :x="BODY.x" :y="92" :size="28" />

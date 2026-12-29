@@ -49,7 +49,7 @@ const VALUE_X = BAR.x + BAR.width + 16
       <text class="model" x="0" :y="row.y + 4">{{ row.model }}</text>
       <text class="muted" x="0" :y="row.y + 28">{{ row.note }}</text>
       <g v-for="(character, i) in CHARACTERS" :key="i" :transform="`translate(${TOKEN_X[i]} ${row.y})`">
-        <text class="character middle" x="18" y="14">{{ character }}</text>
+        <text class="character middle" :data-morph="row.reveal === 0 ? `token-${i}` : undefined" x="18" y="14">{{ character }}</text>
         <rect
           v-for="(opacity, j) in VECTORS[row.vectors[i]].cells"
           :key="j"
@@ -65,7 +65,7 @@ const VALUE_X = BAR.x + BAR.width + 16
     </Fade>
 
     <line x1="0" x2="884" y1="152" y2="152" stroke="var(--google-border)" />
-    <text class="strong" x="0" y="190">中文候選內選字誤差（BPB ↓）</text>
+    <text class="strong" data-morph="choice-title" x="0" y="190">中文候選內選字誤差（BPB ↓）</text>
     <Fade :show="step >= 2">
       <g transform="translate(600 184)">
         <rect x="0" y="-11" width="22" height="14" fill="white" stroke="var(--google-ink)" stroke-width="1.5" stroke-dasharray="4 3" />
@@ -73,9 +73,9 @@ const VALUE_X = BAR.x + BAR.width + 16
       </g>
     </Fade>
     <g v-for="bar in bars" :key="bar.model">
-      <text :x="0" :y="bar.y + 25">{{ bar.model }}</text>
-      <rect :x="BAR.x" :y="bar.y" :width="bar.originalWidth" :height="BAR.height" :fill="bar.color" />
-      <text class="value end on-bar" :x="BAR.x + bar.originalWidth - 12" :y="bar.y + 26">{{ bar.score.original.value.toFixed(3) }}</text>
+      <text :data-morph="`choice-name-${bar.model}`" :x="0" :y="bar.y + 25">{{ bar.model }}</text>
+      <rect :data-morph="`choice-bar-${bar.model}`" :x="BAR.x" :y="bar.y" :width="bar.originalWidth" :height="BAR.height" :fill="bar.color" />
+      <text class="value end on-bar" :data-morph="`choice-value-${bar.model}`" :x="BAR.x + bar.originalWidth - 12" :y="bar.y + 26">{{ bar.score.original.value.toFixed(3) }}</text>
       <Fade :show="step >= 2">
         <rect :x="BAR.x + bar.originalWidth + 1" :y="bar.y + 1" :width="bar.meanWidth - 2" :height="BAR.height - 2" fill="white" :stroke="bar.color" stroke-width="2" stroke-dasharray="5 4" />
         <text class="value" :x="VALUE_X" :y="bar.y + 26">{{ bar.score.mean.approx ? '約 ' : '' }}{{ bar.score.mean.value.toFixed(3) }}</text>

@@ -18,7 +18,58 @@ clicks: 10
 - [click] 結果支持跨語言對齊的假說，但**查得到翻譯，不保證模型用得上**。
 - [click] 借 Qwen3 的表也行，選字誤差比較高。
 - [click] 平移補回近八成的選字落差，但自訓表的原文幫助略降。
-- [click] 回到最初的問題。**只有 Embedding 學過中文，新的 Transformer 也用得上中文。**
+- [click] 回到最初的問題。答案是**用得上**，下一頁把兩個證據放在一起看。
+-->
+
+---
+layout: default
+class: dense
+title: 只有 Embedding 學過中文，新的 Transformer 也用得上
+---
+
+# 只有 Embedding 學過中文，新的 Transformer 也用得上
+
+<div class="cols-2 conclusion">
+<div class="stack">
+
+<ChartConclusion metric="reading" />
+
+<p class="reading-note">兩張表都讀得到中文，原文幫助達到 Multilingual 的 <strong>60%</strong> 和 <strong>53%</strong></p>
+
+</div>
+<div class="stack" v-click>
+
+<ChartConclusion metric="shuffle" />
+
+<p class="reading-note">兩組選字都依賴原配對，但還不準：Frozen 選字誤差 <strong>3.618</strong>，Multilingual 是 <strong>1.457</strong></p>
+
+</div>
+</div>
+
+<style>
+.dense .conclusion {
+  align-items: stretch;
+  gap: 2.5rem;
+  margin: auto 0;
+}
+
+.dense .conclusion .reading-note {
+  margin: 0;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--google-border);
+  text-wrap: balance;
+}
+</style>
+
+<!--
+那總得來說，只有 Embedding 學過中文，
+
+在「讀懂資訊」上，**還能夠達到五成到六成**
+
+[click] 而在「選字」上，**也確實依賴著字詞與向量的配對**
+
+---
+備查（不用念）｜原文幫助＝無關原文 BPB − 正確原文 BPB：Frozen 1.128 → 0.857，Qwen3 1.128 → 0.890，Multilingual 1.175 → 0.727。0.271 ÷ 0.448 ≈ 0.60，0.238 ÷ 0.448 ≈ 0.53。洗牌代價＝洗牌後 − 原配對，中文候選內：Frozen 3.618 → 約 4.242，Qwen3 4.389 → 約 4.936。Qwen3 的選字誤差 4.389 比 Frozen 更高。Qwen3 是另一次獨立訓練，超參數另外校準。seed 42。
 -->
 
 ---

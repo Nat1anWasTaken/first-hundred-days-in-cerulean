@@ -6,6 +6,8 @@ title: 中文資料少，模型能從其他語言學到什麼？
 
 # 中文資料少，模型能從其他語言學到什麼？
 
+<SectionLabel label="Motivation" />
+
 <div class="cols-60-40 setup-center">
 <div>
   <ChartMotivationShare />
@@ -44,6 +46,8 @@ title: 如果只有 Embedding 學過中文？
 
 # 如果只有 Embedding 學過中文？
 
+<SectionLabel label="Core Idea" />
+
 <CoreIdeaScene from="vectors" to="frozen" />
 
 <!--
@@ -71,6 +75,8 @@ title: 我們的實驗設定
 ---
 
 # 我們的實驗設定
+
+<SectionLabel label="Experiment Setup" />
 
 <div class="setup-models">
   <div class="setup-model">
@@ -182,6 +188,8 @@ layout: stage
 title: 實驗地圖
 clicks: 1
 ---
+
+<SectionLabel label="Research Map" />
 
 <QuestionMap :current="$clicks >= 1 ? 'read' : undefined" />
 

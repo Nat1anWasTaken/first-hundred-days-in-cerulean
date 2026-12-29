@@ -178,7 +178,7 @@ title: 我們的實驗設定
 
 除了中文，我也想試試跟英文比較接近的法文。不過英、法文有不少共用的子詞，模型可能靠認得同一個 ID 偷吃步。
 
-[click] 所以我保留法文原文，把子詞換成新的 ID，叫做 **Fake-French**。這是 Multilingual 讀過、而 Frozen 沒讀過的另一個禁語，
+[click] 所以我保留法文原文，把子詞換成新的 ID，叫做 **Fake-French**。
 
 接下來，我們用以中文的結果來講
 -->
@@ -196,5 +196,5 @@ clicks: 1
 <!--
 這張是等等各個實驗的 **research question map**，我們會一個個走過
 
-[click] 首先就是驗證我們 Core Idea，**只有 Embedding 學過中文，模型讀得懂中文的資訊嗎？**
+[click] 首先就是驗證我們 Core Idea，**只有 Embedding 學過中文，模型「讀得懂」中文的資訊嗎？**
 -->

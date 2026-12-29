@@ -209,3 +209,52 @@ hideInToc: true
   - 補充：詞表保留 113,931 個 token，遮掉 67,701 個
 - 和 300M 的「破壞對齊」不同：這裡表凍住，被改變的是 Transformer 的輸出 h；破壞對齊那組連 Embedding 都解凍
 -->
+
+---
+layout: default
+class: dense
+title: Q&A 備用｜隨機的 Embedding 也能選中文字？
+hideInToc: true
+---
+
+# 隨機的中文向量，選字誤差反而略低
+
+<div class="cols-40-60" style="align-items: center;">
+<div class="stack">
+
+<div class="panel">
+
+<h2>完整對照：Random</h2>
+
+- 同樣 300M、四語 20B，**Embedding 也從隨機初始化**練起
+- 中文沒進輸入又被遮罩，**向量停在初始值**
+- **另一次獨立重練**，Transformer 也不同
+
+</div>
+
+<div v-click="2">
+
+- 換成 Mean，Random **+1.032**、Frozen **+0.713**
+- 兩組差的不只中文向量，差距**不能直接歸因**於向量
+
+</div>
+
+</div>
+<div v-click="1">
+
+<ChartRandomBackup />
+
+</div>
+</div>
+
+<!--
+- 主線 p.8、p.12–13 已出現 Random，這頁把它的設定和選字數字放在一起備查
+  - 同樣 300M、四語 20B、seed 42，連 Embedding 也從隨機初始化開始練
+  - 中文沒出現在輸入，訓練時又被 Softmax 遮罩，中文向量一直停在隨機初始值
+- [click] 揭露圖表：Random 原配對 3.498，反而比 Frozen 的 3.618 低約 0.12（原始差 0.1205）
+  - 換成 Mean（各取自己訓練語言向量的平均）：Random 4.530（+1.032），Frozen 約 4.331（+0.713）
+  - 4.530 是 Random 的 Mean，不能當成 Frozen 的 Mean
+- [click] 怎麼解讀（尚未驗證）：
+  - 隨機向量至少讓模型分得出哪些字相同，像人名重複出現時可能就幫得上忙；這也是主線改用 Shuffle 對照的原因
+  - Random 是獨立重練，Transformer 也不同，約 0.12 的差和兩個 Mean 增幅的差距，都不能直接歸因於中文向量
+-->

@@ -19,17 +19,19 @@ const MODELS = [
 ] as const
 type ModelId = typeof MODELS[number]['id']
 
-const ROWS: { question: string, metric: string, values: Record<ModelId, number>, format: (value: number) => string, reveal: number }[] = [
+const ROWS: { metric: string, unit: string, question: string, values: Record<ModelId, number>, format: (value: number) => string, reveal: number }[] = [
   {
+    metric: '原文幫助',
+    unit: '（BPB，越大幫助越多）',
     question: '讀得到中文的資訊嗎？',
-    metric: '原文幫助（BPB，越大幫助越多）',
     values: { frozen: gain(english.frozen), qwen: gain(english.qwen) },
     format: value => value.toFixed(3),
     reveal: 2,
   },
   {
+    metric: '洗牌代價',
+    unit: '（BPB，越大越依賴原配對）',
     question: '選中文字時有用到原配對嗎？',
-    metric: '洗牌代價（BPB，越大越依賴原配對）',
     values: { frozen: shuffleCost(chinese.frozen), qwen: shuffleCost(chinese.qwen) },
     format: value => `+${value.toFixed(3)}`,
     reveal: 3,
@@ -47,9 +49,9 @@ const width = (row: typeof ROWS[number], model: ModelId) => Math.max(row.values[
 
 <template>
   <svg class="dense-svg borrowed-results" :viewBox="`0 0 520 ${HEIGHT}`" role="img" aria-label="Frozen 與借用 Qwen3 Embedding 的模型：原文幫助與洗牌代價">
-    <g v-for="(row, r) in ROWS" :key="row.question">
-      <text class="question" x="0" :y="r * ROW_HEIGHT + 20">{{ row.question }}</text>
-      <text class="metric" x="0" :y="r * ROW_HEIGHT + 42">{{ row.metric }}</text>
+    <g v-for="(row, r) in ROWS" :key="row.metric">
+      <text class="metric" x="0" :y="r * ROW_HEIGHT + 20">{{ row.metric }}<tspan class="unit">{{ row.unit }}</tspan></text>
+      <text class="question" x="0" :y="r * ROW_HEIGHT + 42">{{ row.question }}</text>
       <g v-for="(model, m) in MODELS" :key="model.id">
         <text class="model" x="0" :y="barY(r, m) + BAR.height - 7">{{ model.label }}<tspan class="model-note">{{ ` ${model.note}` }}</tspan></text>
         <Fade :show="model.id !== 'qwen' || step >= row.reveal">
@@ -66,12 +68,18 @@ const width = (row: typeof ROWS[number], model: ModelId) => Math.max(row.values[
   font-size: 16px;
 }
 
-.borrowed-results .question {
+.borrowed-results .metric {
   font-size: 19px;
   font-weight: 600;
 }
 
-.borrowed-results .metric {
+.borrowed-results .unit {
+  fill: var(--google-muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.borrowed-results .question {
   fill: var(--google-muted);
   font-size: 14px;
 }

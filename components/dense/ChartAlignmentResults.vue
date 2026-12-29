@@ -3,7 +3,8 @@ import { computed } from 'vue'
 import { chinese, english, lookup, MASKED_TRANSLATION_GAIN, UNMASKED_SHUFFLE_INCREASE } from '../../data/geometry'
 
 /**
- * One question per row, each answered by the same models in the same order.
+ * One metric per row, with the question it answers below it, for the same
+ * models in the same order.
  * Each row has its own scale, from zero to the largest of Frozen and the
  * unmasked Unfrozen, so both variants draw these two bars alike.
  * `break`: the rows reveal one per click: step 1 the lookup, 2 the reading
@@ -26,25 +27,28 @@ type ModelId = typeof MODELS[number]['id']
 
 const gain = ({ unrelated, correct }: typeof english.frozen) => unrelated.value - correct.value
 
-const ROWS: { question: string, metric: string, values: Record<ModelId, number>, approx?: ModelId[], format: (value: number) => string, reveal: number }[] = [
+const ROWS: { metric: string, unit: string, question: string, values: Record<ModelId, number>, approx?: ModelId[], format: (value: number) => string, reveal: number }[] = [
   {
+    metric: '英查中 BLI P@1',
+    unit: '（%，越高越好）',
     question: '表裡還查得到翻譯嗎？',
-    metric: '英查中 BLI P@1（%，越高越好）',
     values: { frozen: lookup.frozen.enToZh, unmasked: lookup.unmasked.enToZh, masked: lookup.masked.enToZh },
     format: value => `${value.toFixed(1)}%`,
     reveal: 1,
   },
   {
+    metric: '原文幫助',
+    unit: '（BPB，越大幫助越多）',
     question: '讀得到中文的資訊嗎？',
-    metric: '原文幫助（BPB，越大幫助越多）',
     values: { frozen: gain(english.frozen), unmasked: gain(english.unmasked), masked: MASKED_TRANSLATION_GAIN.value },
     approx: MASKED_TRANSLATION_GAIN.approx ? ['masked'] : [],
     format: value => value.toFixed(3),
     reveal: 2,
   },
   {
+    metric: '洗牌代價',
+    unit: '（BPB，越大越依賴原配對）',
     question: '選中文字時有用到原配對嗎？',
-    metric: '洗牌代價（BPB，越大越依賴原配對）',
     values: {
       frozen: chinese.frozen.shuffle.value - chinese.frozen.original.value,
       unmasked: UNMASKED_SHUFFLE_INCREASE,
@@ -83,9 +87,9 @@ const ARIA = {
 
 <template>
   <svg class="dense-svg alignment-results" :viewBox="`0 0 520 ${layout.height}`" role="img" :aria-label="ARIA[variant]">
-    <Fade v-for="(row, r) in ROWS" :key="row.question" :show="keep || step >= row.reveal">
-      <text class="question" x="0" :y="r * layout.rowHeight + 20">{{ row.question }}</text>
-      <text class="metric" x="0" :y="r * layout.rowHeight + 42">{{ row.metric }}</text>
+    <Fade v-for="(row, r) in ROWS" :key="row.metric" :show="keep || step >= row.reveal">
+      <text class="metric" x="0" :y="r * layout.rowHeight + 20">{{ row.metric }}<tspan class="unit">{{ row.unit }}</tspan></text>
+      <text class="question" x="0" :y="r * layout.rowHeight + 42">{{ row.question }}</text>
       <g v-for="(model, m) in models" :key="model.id">
         <text class="model" x="0" :y="barY(r, m) + layout.barHeight - 7">{{ model.label }}<tspan v-if="model.note" class="model-note">{{ ` ${model.note}` }}</tspan></text>
         <Fade :show="shown(row, model.id)">
@@ -102,12 +106,18 @@ const ARIA = {
   font-size: 16px;
 }
 
-.alignment-results .question {
+.alignment-results .metric {
   font-size: 19px;
   font-weight: 600;
 }
 
-.alignment-results .metric {
+.alignment-results .unit {
+  fill: var(--google-muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.alignment-results .question {
   fill: var(--google-muted);
   font-size: 14px;
 }

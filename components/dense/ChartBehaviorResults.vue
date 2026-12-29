@@ -32,10 +32,11 @@ const MODELS = [
 ] as const
 type ModelId = typeof MODELS[number]['id']
 
-const ROWS: { question: string, metric: string, values: Record<ModelId, { value: number, approx?: boolean }>, format: (value: number) => string }[] = [
+const ROWS: { metric: string, unit: string, question: string, values: Record<ModelId, { value: number, approx?: boolean }>, format: (value: number) => string }[] = [
   {
+    metric: '原文幫助',
+    unit: '（BPB，越大幫助越多）',
     question: '讀得到中文的資訊嗎？',
-    metric: '原文幫助（BPB，越大幫助越多）',
     values: {
       frozen: { value: english.frozen.unrelated.value - english.frozen.correct.value },
       masked: MASKED_TRANSLATION_GAIN,
@@ -44,8 +45,9 @@ const ROWS: { question: string, metric: string, values: Record<ModelId, { value:
     format: value => value.toFixed(3),
   },
   {
+    metric: '洗牌代價',
+    unit: '（BPB，越大越依賴原配對）',
     question: '選中文字時有用到原配對嗎？',
-    metric: '洗牌代價（BPB，越大越依賴原配對）',
     values: {
       frozen: { value: shuffleCost(chinese.frozen) },
       masked: { value: shuffleCost(chinese.masked) },
@@ -69,9 +71,9 @@ const label = (row: typeof ROWS[number], model: ModelId) =>
 
 <template>
   <svg class="dense-svg behavior-results" :viewBox="`0 0 520 ${HEIGHT}`" role="img" :aria-label="`Frozen、有遮罩的 Unfrozen 與${condition.label}：原文幫助與洗牌代價`">
-    <g v-for="(row, r) in ROWS" :key="row.question">
-      <text class="question" x="0" :y="r * ROW_HEIGHT + 20">{{ row.question }}</text>
-      <text class="metric" x="0" :y="r * ROW_HEIGHT + 42">{{ row.metric }}</text>
+    <g v-for="(row, r) in ROWS" :key="row.metric">
+      <text class="metric" x="0" :y="r * ROW_HEIGHT + 20">{{ row.metric }}<tspan class="unit">{{ row.unit }}</tspan></text>
+      <text class="question" x="0" :y="r * ROW_HEIGHT + 42">{{ row.question }}</text>
       <g v-for="(model, m) in MODELS" :key="model.id">
         <text class="model" x="0" :y="barY(r, m) + BAR.height - 7">{{ model.label }}<tspan class="model-note">{{ ` ${model.note}` }}</tspan></text>
         <Fade :show="model.id !== 'new' || step >= REVEAL">
@@ -88,12 +90,18 @@ const label = (row: typeof ROWS[number], model: ModelId) =>
   font-size: 16px;
 }
 
-.behavior-results .question {
+.behavior-results .metric {
   font-size: 19px;
   font-weight: 600;
 }
 
-.behavior-results .metric {
+.behavior-results .unit {
+  fill: var(--google-muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.behavior-results .question {
   fill: var(--google-muted);
   font-size: 14px;
 }

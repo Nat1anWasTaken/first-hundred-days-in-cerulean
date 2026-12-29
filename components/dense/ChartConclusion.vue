@@ -26,8 +26,9 @@ interface Row { id: keyof typeof MODELS, value: number, text: string, share?: st
 
 const CHARTS = {
   reading: {
+    metric: '原文幫助',
+    unit: '（BPB，越大幫助越多）',
     question: '讀得到中文的資訊嗎？',
-    metric: '原文幫助（BPB，越大幫助越多）',
     max: MULTILINGUAL_GAIN,
     rows: ([
       ['frozen', gain(english.frozen)],
@@ -41,8 +42,9 @@ const CHARTS = {
     })),
   },
   shuffle: {
+    metric: '洗牌代價',
+    unit: '（BPB，越大越依賴原配對）',
     question: '選中文字時有用到原配對嗎？',
-    metric: '洗牌代價（BPB，越大越依賴原配對）',
     max: shuffleCost(chinese.frozen),
     rows: ([
       ['frozen', shuffleCost(chinese.frozen)],
@@ -64,8 +66,8 @@ const VALUE_WIDTH = 60
 
 <template>
   <svg class="dense-svg conclusion-chart" :viewBox="`0 0 440 ${HEIGHT}`" role="img" :aria-label="`Frozen 與借用 Qwen3 Embedding 的模型：${chart.metric}`">
-    <text class="question" x="0" y="20">{{ chart.question }}</text>
-    <text class="metric" x="0" y="44">{{ chart.metric }}</text>
+    <text class="metric" x="0" y="20">{{ chart.metric }}<tspan class="unit">{{ chart.unit }}</tspan></text>
+    <text class="question" x="0" y="44">{{ chart.question }}</text>
     <g v-for="(row, i) in chart.rows" :key="row.id">
       <text class="model" :class="{ reference: row.id === 'multilingual' }" x="0" :y="barY(i) + BAR.height - 7">{{ MODELS[row.id].label }}<tspan class="model-note">{{ ` ${MODELS[row.id].note}` }}</tspan></text>
       <rect :x="BAR.x" :y="barY(i)" :width="width(row.value)" :height="BAR.height" :fill="MODELS[row.id].color" />
@@ -80,12 +82,18 @@ const VALUE_WIDTH = 60
   font-size: 16px;
 }
 
-.conclusion-chart .question {
+.conclusion-chart .metric {
   font-size: 19px;
   font-weight: 600;
 }
 
-.conclusion-chart .metric,
+.conclusion-chart .unit {
+  fill: var(--google-muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.conclusion-chart .question,
 .conclusion-chart .share {
   fill: var(--google-muted);
   font-size: 14px;

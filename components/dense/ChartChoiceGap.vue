@@ -71,8 +71,8 @@ const ARIA = {
 
 <template>
   <svg class="dense-svg choice-gap" :viewBox="`0 0 520 ${height}`" role="img" :aria-label="ARIA[variant]">
-    <text class="question" x="0" y="20">選中文字有多準？</text>
-    <text class="metric" x="0" y="42">中文候選內選字誤差（BPB，越低越好）</text>
+    <text class="metric" x="0" y="20">中文候選內選字誤差<tspan class="unit">（BPB，越低越好）</tspan></text>
+    <text class="question" x="0" y="42">選中文字有多準？</text>
 
     <g v-for="(block, b) in blocks" :key="block.label">
       <text class="block" x="0" :y="blockY(b) + 16">{{ block.label }}</text>
@@ -92,8 +92,8 @@ const ARIA = {
 
     <Fade v-if="variant === 'center'" :show="step >= READING_REVEAL">
       <line x1="0" x2="520" :y1="READING_TOP" :y2="READING_TOP" stroke="var(--google-border)" />
-      <text class="question" x="0" :y="READING_TOP + 22">讀中文：只看自訓 Frozen</text>
-      <text class="metric" x="0" :y="READING_TOP + 42">中文原文對英文預測的幫助（BPB，越大越好）</text>
+      <text class="metric" x="0" :y="READING_TOP + 22">中文原文對英文預測的幫助<tspan class="unit">（BPB，越大越好）</tspan></text>
+      <text class="question" x="0" :y="READING_TOP + 42">讀中文：只看自訓 Frozen</text>
       <g v-for="(bar, i) in READING" :key="bar.label">
         <text class="model" x="0" :y="readingY(i) + BAR.height - 7">{{ bar.label }}</text>
         <rect :x="READING_BAR.x" :y="readingY(i)" :width="readingWidth(bar.value)" :height="BAR.height" fill="var(--lang-zh)" :opacity="i === 0 ? 0.45 : 1" />
@@ -108,12 +108,18 @@ const ARIA = {
   font-size: 16px;
 }
 
-.choice-gap .question {
+.choice-gap .metric {
   font-size: 19px;
   font-weight: 600;
 }
 
-.choice-gap .metric {
+.choice-gap .unit {
+  fill: var(--google-muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.choice-gap .question {
   fill: var(--google-muted);
   font-size: 14px;
 }

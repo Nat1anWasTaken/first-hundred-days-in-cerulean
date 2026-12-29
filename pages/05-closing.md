@@ -76,7 +76,6 @@ inside: root
 ---
 layout: stage
 title: 回到多語模型的問題
-transition: cut
 ---
 
 <ClosingScene from="direction" to="direction" />
@@ -87,28 +86,13 @@ transition: cut
 
 ---
 layout: stage
-title: 還有好多問題
-transition: cut
-pageNumber: false
----
-
-<ClosingScene from="four-parts" to="many-questions" />
-
-<!--
-這三格就是今天分享的三個部分。九月剛進 Study Group 的時候，我大概連第一格的問題都想不到。
-
-[click] 現在反而是**想追的問題太多了**，還不知道要先做哪一個。
-
-（停一拍，讓問題跑完）
--->
-
----
-layout: stage
 lastOfTalk: true
 title: Q&A
 ---
 
-<ClosingScene from="q-and-a" to="q-and-a" />
+<SceneStage>
+  <text class="t-display middle" x="490" y="275.5" dominant-baseline="central">Q&amp;A</text>
+</SceneStage>
 
 <!--
 - 謝謝兩位老師

@@ -23,5 +23,13 @@ src: ./pages/04-part3-part4.md
 ---
 
 ---
-src: ./pages/05-closing.md
+src: ./pages/05-closing.md#1-5
+---
+
+---
+src: ./pages/06-references.md
+---
+
+---
+src: ./pages/05-closing.md#6-9
 ---

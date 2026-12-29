@@ -79,8 +79,7 @@ const scatter = scene.tween({ 'filmstrip': 0, 'q-and-a': 1 }, {
     <Fade :show="scene.within('share-web', 'direction')" :delay="scene.at('share-web') ? 300 : 0">
       <ChineseShareChart :shown="shares" :scale-max="shareScale" />
       <Fade :show="scene.at('direction')" :delay="300" :dy="12">
-        <text class="t-heading middle" :x="CENTER.x" y="482">如果固定 Transformer，只學一種新語言的 Embedding，</text>
-        <text class="t-heading middle" :x="CENTER.x" y="516">最少需要<tspan class="direction">多少資料</tspan>，模型就能用上它？</text>
+        <text class="t-title middle" :x="CENTER.x" y="498">多語模型如何讓<tspan class="direction">低資源語言</tspan>也受益？</text>
       </Fade>
     </Fade>
 

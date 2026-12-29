@@ -74,15 +74,13 @@ title: 只有 Embedding 學過中文，新的 Transformer 也用得上
 
 ---
 layout: stage
-title: 回到大方向
+title: 回到多語模型的問題
 ---
 
 <ClosingScene from="direction" to="direction" />
 
 <!--
-回到一開始的動機，我想知道怎麼讓高資源語言帶動低資源語言。語言資源不夠這件事，我們在台灣其實很有感。
-
-自訓表跟 Qwen3 的表都學過中文。那如果固定 Transformer，只學一種新語言的 Embedding，**最少要多少資料，模型才用得上？**
+下一步會想繼續探索跟多語言 Transfer 相關的事，特別是我們自己就是低資源語言（中文）
 -->
 
 ---

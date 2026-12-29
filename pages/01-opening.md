@@ -56,7 +56,7 @@ title: Who am I
 </style>
 
 <!--
-我叫董兆陽，大家都叫我 Nathan。以前主要做前後端開發，九月 AK 邀我加入 Study Group 之前，我還沒碰過 ML。
+我叫董兆陽，大家都叫我 Nathan。大一學生，以前主要做前後端開發，九月 Ak 邀我加入 Study Group 之前，我還沒碰過 ML。
 -->
 
 ---

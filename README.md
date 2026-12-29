@@ -21,7 +21,7 @@ pnpm export --with-clicks   # PDF, one page per click
 | `components/geometry/` | Drawing vocabulary: model, embedding table, 「書、雨、書」, arrows, point clouds, probability band, filmstrip |
 | `components/charts/` | `ScoreChart`, `TranslationChart` (its English-score version), standard placement and scales |
 | `components/stage/` | Slide canvas, fades, small print |
-| `composables/` | `useScene` (steps), `useTween` (moving values), `motion.ts` (durations) |
+| `composables/` | `useScene` (steps), `useTween` (moving values), `useSlideChange` (between slides), `motion.ts` (durations) |
 | `data/` | Results, experiment setup, prompts, label lists and the open questions of the ending |
 | `setup/shortcuts.ts` | Keys: `v` opens the Q&A backup, and the last slide ignores "next" |
 | `styles/stage.css` | Colours by meaning, type sizes |
@@ -53,12 +53,22 @@ scene.beats('shuffled', [400, 900])                      // timed parts inside o
 
 One scene can span several slides. A slide entered from its neighbour starts in the state just outside its own range and animates into it, so a slide change looks like a click, forwards and backwards. A step commented as *prelude* is never rested on; it repeats the last picture of the scene before and lets the new scene move on from there. A *postlude* is the same at the other end: the next scene's first picture, where stepping back starts from.
 
+### Between slides
+
+`composables/useSlideChange.ts` picks the transition from the two slides, and plays it backwards when stepping back:
+
+- **Door:** a slide with `inside: read` in its frontmatter opens out of the element with `data-door="read"` on the slide before it, and closes back into it on the slide after it. On the question map every card is a door; after closing, the highlight moves on to the next question.
+- **Morph:** elements with the same `data-morph` on two neighbouring slides travel from one place to the other. Use it only for the same thing, such as the same measured value, and give it the same look on both.
+- **Fade:** everything else, and every jump.
+
+`transition: cut` in the frontmatter turns this off between a slide and the next one, for slides that share a scene.
+
 ### Common edits
 
 - **Change a number:** `data/geometry.ts` (November), `data/labs.ts` (October, with the day of every score), `data/attention.ts` (September). `about()` adds 「約」. Model sizes, token amounts and sample counts: `data/experiments.ts`.
 - **Change what a click does:** move the step name in the scene's `keyframes`, or change `from` / `to` in `pages/`.
 - **Split or join slides:** give the same scene two ranges on two slides, or one longer range on one slide. Then check that the notes have one `[click]` per click.
-- **Change the pace:** `composables/motion.ts` holds the default durations (`fade`, `base`, `move`, `slow`), in CSS available as `--motion-fade` and `--motion-move`. Timings that belong to one moment, such as `beats` and delays, are in the scene; the pace of the prompt cursor is in `components/scenes/shared/promptScan.ts`.
+- **Change the pace:** `composables/motion.ts` holds the default durations (`fade`, `base`, `move`, `slow`), in CSS available as `--motion-fade` and `--motion-move`. Slide changes are in `SLIDE_CHANGE` in the same file. Timings that belong to one moment, such as `beats` and delays, are in the scene; the pace of the prompt cursor is in `components/scenes/shared/promptScan.ts`.
 - **Change the time line of the agenda:** `data/journey.ts`, one entry per event. Entries with `lab: true` stay lit at the end.
 - **Change the map of the three labs and the midterm:** captions in `components/scenes/labs/LabStrip.vue`. It and the filmstrip share `components/stage/PictureStrip.vue`, which takes any number of cells and is empty with `:done="0"`.
 - **Change the question below a filmstrip picture:** `FILM_QUESTIONS` in `components/geometry/filmstrip.ts`.

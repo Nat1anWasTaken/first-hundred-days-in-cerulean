@@ -2,6 +2,7 @@ import type { ComputedRef, InjectionKey, Ref } from 'vue'
 import type { TweenOptions, Tweenable } from './useTween'
 import { useNav, useSlideContext } from '@slidev/client'
 import { computed, inject, onMounted, onUnmounted, provide, ref, shallowRef, watch } from 'vue'
+import { SLIDE_CHANGE } from './motion'
 import { useTween } from './useTween'
 
 /**
@@ -57,7 +58,7 @@ export function useSceneMotion(): SceneMotion {
 }
 
 /** Keep a slide's last picture this long after leaving, for fading transitions */
-const PARK_DELAY = 800
+const PARK_DELAY = SLIDE_CHANGE.hold + 50
 
 export function useScene<const S extends string>(steps: readonly S[], range: SceneRange = {}): Scene<S> {
   const { $clicksContext, $clicks, $nav, $page, $renderContext } = useSlideContext()

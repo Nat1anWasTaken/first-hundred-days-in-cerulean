@@ -75,6 +75,7 @@ title: 只有 Embedding 學過中文，新的 Transformer 也用得上
 ---
 layout: stage
 title: 回到多語模型的問題
+transition: cut
 ---
 
 <ClosingScene from="direction" to="direction" />
@@ -86,6 +87,7 @@ title: 回到多語模型的問題
 ---
 layout: stage
 title: 還有好多問題
+transition: cut
 pageNumber: false
 ---
 

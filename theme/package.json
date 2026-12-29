@@ -23,10 +23,7 @@
         "weights": "400,500,600,700",
         "serif": "Noto Serif TC Variable,PMingLiU,serif"
       },
-      "transition": {
-        "name": "deck-view",
-        "css": false
-      }
+      "transition": "deck"
     }
   }
 }

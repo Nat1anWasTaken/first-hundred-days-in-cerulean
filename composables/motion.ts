@@ -14,6 +14,20 @@ export const DURATION = {
   slow: 1200,
 } as const
 
+/** Slide changes, in milliseconds; played by `useSlideChange` */
+export const SLIDE_CHANGE = {
+  /** The old content leaves */
+  leave: 200,
+  /** The new content arrives, starting while the old one is still leaving */
+  enter: 380,
+  /** Something both slides show travels to its new place */
+  morph: 700,
+  /** A slide opens out of its card on the map, or closes back into it */
+  door: 800,
+  /** How long the old slide stays rendered; longer than all of the above */
+  hold: 850,
+} as const
+
 export type Ease = (t: number) => number
 
 /** Slow start and end: for objects that travel */

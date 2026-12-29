@@ -116,15 +116,21 @@
 }
 
 /*
- * Slide changes (`transition` in slides.md). Forwards there is nothing to do:
- * the next slide starts with the picture the last one ended on. Backwards the
- * old slide dissolves, which hides the cut where one scene follows another.
+ * Slide changes. `composables/useSlideChange.ts` plays them; this only keeps the
+ * old slide rendered long enough. The other transition name, `cut`, has no rules:
+ * the next slide replaces the old one at once.
  */
-.deck-back-leave-active {
-  z-index: 1;
-  transition: opacity 260ms ease;
+.deck-leave-active {
+  animation: deck-hold var(--deck-hold, 850ms);
+  pointer-events: none;
 }
 
-.deck-back-leave-to {
-  opacity: 0;
+@keyframes deck-hold {
+  from, to { visibility: visible; }
+}
+
+/* Elements that travel between slides are placed by their top left corner */
+[data-morph] {
+  transform-box: fill-box;
+  transform-origin: 0 0;
 }

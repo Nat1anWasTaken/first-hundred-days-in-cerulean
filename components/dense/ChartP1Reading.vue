@@ -2,7 +2,11 @@
 import { english, FLORES_LABEL } from '../../data/geometry'
 import { BOOK_INDEX, ENGLISH_WORDS, SCORED } from '../../data/prompts'
 
-/** Steps: 0 empty, 1 the task, 2 error after the unrelated sentence, 3 after the correct one and the difference */
+/**
+ * Steps: 0 empty, 1 the task, 2 error after the unrelated sentence, 3 after
+ * the correct one and the difference, 4 the difference set against Random's,
+ * 5 Random's.
+ */
 defineProps<{ step: number }>()
 
 const unrelated = english.frozen.unrelated.value
@@ -22,6 +26,14 @@ const bars = [
   { label: '正確原文', value: correct, y: 300, reveal: 3 },
 ]
 const gap = { x: BAR.x + scale(correct), width: scale(unrelated - correct), y: bars[1].y }
+
+/** Translation gain of Frozen and of Random, trained from scratch with random Chinese rows */
+const gain = ({ unrelated, correct }: typeof english.frozen) => unrelated.value - correct.value
+const GAIN_BAR = { x: 104, width: 520, height: 42 }
+const gains = [
+  { label: 'Frozen', pair: english.frozen, color: 'var(--lang-zh)', y: 238, reveal: 4 },
+  { label: 'Random', pair: english.random, color: 'var(--google-muted)', y: 300, reveal: 5 },
+].map(row => ({ ...row, value: gain(row.pair), width: gain(row.pair) / gain(english.frozen) * GAIN_BAR.width }))
 </script>
 
 <template>
@@ -37,17 +49,35 @@ const gap = { x: BAR.x + scale(correct), width: scale(unrelated - correct), y: b
     </Fade>
 
     <Fade :show="step >= 2">
-      <text class="strong" x="0" y="214">英文預測誤差（BPB ↓）</text>
       <text class="note muted end" x="884" y="214">{{ FLORES_LABEL }} · 3-shot</text>
     </Fade>
-    <Fade v-for="bar in bars" :key="bar.label" :show="step >= bar.reveal">
+    <Fade :show="step >= 2 && step < 4">
+      <text class="strong" x="0" y="214">英文預測誤差（BPB ↓）</text>
+    </Fade>
+    <Fade v-for="bar in bars" :key="bar.label" :show="step >= bar.reveal && step < 4">
       <text x="0" :y="bar.y + 27">{{ bar.label }}</text>
       <rect :x="BAR.x" :y="bar.y" :width="scale(bar.value)" :height="BAR.height" fill="var(--google-muted)" />
       <text class="value end on-bar" :x="BAR.x + scale(bar.value) - 14" :y="bar.y + 29">{{ bar.value.toFixed(3) }}</text>
     </Fade>
-    <Fade :show="step >= 3">
+    <Fade :show="step === 3">
       <rect :x="gap.x + 1" :y="gap.y + 1" :width="gap.width - 2" :height="BAR.height - 2" fill="var(--google-blue-soft)" stroke="var(--lang-zh)" stroke-width="2" stroke-dasharray="5 4" />
       <text class="value middle help" :x="gap.x + gap.width / 2" :y="gap.y + 76">原文幫助：降低 {{ (unrelated - correct).toFixed(3) }} BPB</text>
+    </Fade>
+
+    <Fade :show="step >= 4">
+      <text class="strong" x="0" y="214">原文幫助（BPB ↑）</text>
+    </Fade>
+    <Fade v-for="row in gains" :key="row.label" :show="step >= 4">
+      <text class="strong" x="0" :y="row.y + 20">{{ row.label }}</text>
+      <text class="note muted" x="0" :y="row.y + 40">{{ row.label === 'Frozen' ? '詞表凍結版' : '從頭重練' }}</text>
+      <Fade :show="step >= row.reveal">
+        <rect :x="GAIN_BAR.x" :y="row.y" :width="row.width" :height="GAIN_BAR.height" :fill="row.color" />
+        <text class="value" :x="GAIN_BAR.x + row.width + 14" :y="row.y + 29" :style="{ fill: row.color }">{{ row.value.toFixed(3) }}</text>
+        <text class="note muted" :x="GAIN_BAR.x + row.width + 90" :y="row.y + 28">{{ row.pair.unrelated.value.toFixed(3) }} → {{ row.pair.correct.value.toFixed(3) }}</text>
+      </Fade>
+    </Fade>
+    <Fade :show="step >= 5">
+      <text class="note muted" x="0" y="376">Random 的中文向量停在隨機初始值</text>
     </Fade>
   </svg>
 </template>

@@ -2,17 +2,17 @@
 layout: default
 class: dense
 title: 中文原文能幫助英文預測
-clicks: 3
+clicks: 5
 ---
 
 # 中文原文能幫助英文預測
 
-<ModelBadge />
+<ModelBadge :style="{ opacity: $clicks >= 4 ? 0 : 1, transition: 'opacity var(--motion-fade)' }" />
 
 <ChartP1Reading :step="$clicks" />
 
 <!--
-我讓 Frozen 做翻譯，**讀中文、猜英文**。
+怎麼測模型「讀不讀得懂」呢？我讓 Frozen 做翻譯，**讀中文、猜英文**。
 
 [click] 固定下面這句英文，只換上面的中文。跟「外面又下起大雨了」這無關的句子比起來，模型看到「姐姐把書借給弟弟」，最後這格的 book 應該就好猜多了。
 
@@ -22,9 +22,13 @@ clicks: 3
 
 [click] 換成正確原文，降到 **0.857**。我把這個降幅，**0.271 BPB**，叫做**原文幫助**。
 
-那接下來我想驗證，**這個幫助，真的是依賴我們詞向量來的嗎？**
+[click] 那如果**連 Embedding 都沒學過中文**呢？我另外從頭練了一個模型，叫 **Random**。一樣的尺寸和訓練 Token 數，**中文沒進訓練輸入**，也被遮罩，所以中文那幾列一直停在隨機初始值。
 
-備查（不用念）｜BPB = bits per byte。FLORES+ 1,012 組，固定前三組示範，計算參考譯文整句的 BPB。主表用 seed 42。Frozen 換 seed 43 仍從 1.135 降到 0.839。Multilingual 從 1.175 降到 0.727。
+[click] Random 從 **1.168** 只降到 **1.142**，原文幫助只有 **0.026**。
+
+不過 Random 連 Transformer 都是另一次訓練，只比這兩個模型，還不能說差別就來自詞向量。所以下一頁，我直接對**同一個 Frozen** 動手。
+
+備查（不用念）｜BPB = bits per byte。FLORES+ devtest 1,012 組，固定前三組示範，計算參考譯文整句的 BPB。主表用 seed 42。Frozen 換 seed 43 仍從 1.135 降到 0.839。Multilingual 從 1.175 降到 0.727。Random：nano4 evals/b0/b0-lower.json（step-19073，floor=false）的 delta/zh-en，1.1684 → 1.1422，0.0262 BPB；0.029 是另一組 b0-lower-floor-all，不是 Random。Random 的中文選字見 p.12–13，完整對照在 Q&A 備用頁最後一頁。
 -->
 
 ---
@@ -41,15 +45,15 @@ clicks: 2
 <ChartP1Shuffle :step="$clicks" />
 
 <!--
-我用同一個 Frozen，只在評測時做 **Shuffle**，把中文字跟向量的配對打亂。
+這次還是同一個 Frozen，Transformer 不換，只在評測時做 **Shuffle**，把中文字跟向量的配對打亂。
 
 [click] 譬如把「書」跟「雨」的向量對調。整組向量都還在，而且**同一個字每次出現，還是拿到同一個向量**。
 
 如果原本的詞與向量的配對不重要，原文幫助應該差不多。
 
-[click] 結果從 **0.271** 掉到 **0.030**，將近九成都消失了。**模型確實用到了原本的配對。**
+[click] 結果從 **0.271** 掉到 **0.030**，將近九成都消失了，已經接近 Random 的 0.026。**模型確實用到了原本的配對。**
 
-備查（不用念）｜Shuffle 不用重練，只在評測時打亂，句長和標點不變。洗牌後無關中文 1.104、正確原文 1.074。Fake-French 在 Frozen 上的原文幫助也從 0.388 降到 0.002。Shuffle 在同一語言的未見 token 之間重排，無法單獨分離跨語言對齊的貢獻。圖中貓留在原位只是示意。
+備查（不用念）｜Shuffle 不用重練，只在評測時打亂，句長和標點不變。洗牌後無關中文 1.104、正確原文 1.074。Fake-French 在 Frozen 上的原文幫助也從 0.388 降到 0.002。Shuffle 在同一語言的未見 token 之間重排，無法單獨分離跨語言對齊的貢獻。圖中貓留在原位只是示意。0.030 和 Random 的 0.026 只是數值接近：Shuffle 是同一個 Frozen 在評測時重排，Random 是另一次訓練，兩者不是同一種對照，也不代表幫助完全歸零。
 -->
 
 ---

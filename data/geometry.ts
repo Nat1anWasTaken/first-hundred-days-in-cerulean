@@ -37,6 +37,13 @@ export const english = {
   frozenShuffle: { unrelated: exact(1.104), correct: exact(1.074) },
   frozenCentered: { unrelated: exact(1.149), correct: exact(0.923) },
   frozenSeed43: { unrelated: exact(1.135), correct: exact(0.839) },
+  /**
+   * Trained from scratch on en/es/de/ru, embedding included; the Chinese rows
+   * keep their random initial values. nano4 evals/b0/b0-lower.json,
+   * step-19073, floor=false, metrics["delta/zh-en"]: 1.16837 → 1.14220,
+   * gain 0.02617. (0.029 is b0-lower-floor-all, not this model.)
+   */
+  random: { unrelated: exact(1.168), correct: exact(1.142) },
   /** Trainable embedding, full softmax */
   unmasked: { unrelated: exact(1.118), correct: exact(1.090) },
   englishOnly: { unrelated: exact(1.092), correct: exact(0.874) },

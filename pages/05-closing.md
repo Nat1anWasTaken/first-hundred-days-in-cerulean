@@ -86,6 +86,7 @@ title: 回到多語模型的問題
 ---
 layout: stage
 title: 還有好多問題
+pageNumber: false
 ---
 
 <ClosingScene from="four-parts" to="many-questions" />
